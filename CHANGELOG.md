@@ -4,6 +4,14 @@ Todas as mudanças relevantes do Sidekicker. Formato baseado em [Keep a Changelo
 
 *All notable changes to Sidekicker. Based on Keep a Changelog; versions follow Semantic Versioning.*
 
+## [1.2.2] - 2026-12-04
+
+### 🇧🇷 Melhorias
+- **Novo ícone "Quick Panel"**, escolhido entre as opções criadas no Canva: um celular com o painel lateral roxo e azul deslizando por cima, em fundo azul-marinho. Vale para o ícone do app, o ícone temático (Android 13+), a notificação e a marca dentro do app.
+
+### 🇺🇸 Improvements
+- **New "Quick Panel" icon**, picked from the options made in Canva: a phone with the purple-to-blue side panel sliding over it, on a navy background. Used for the app icon, themed icon (Android 13+), notification and in-app brand mark.
+
 ## [1.2.1] - 2026-12-04
 
 ### 🇧🇷 Correções

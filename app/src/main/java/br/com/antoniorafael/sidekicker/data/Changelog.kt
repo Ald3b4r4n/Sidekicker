@@ -15,6 +15,12 @@ data class ReleaseNote(
 
 val Changelog: List<ReleaseNote> = listOf(
     ReleaseNote(
+        version = "1.2.2",
+        date = "2026-12-04",
+        pt = listOf("Novo ícone \"Quick Panel\": celular com o painel lateral deslizando por cima"),
+        en = listOf("New \"Quick Panel\" icon: a phone with the side panel sliding over it"),
+    ),
+    ReleaseNote(
         version = "1.2.1",
         date = "2026-12-04",
         pt = listOf(

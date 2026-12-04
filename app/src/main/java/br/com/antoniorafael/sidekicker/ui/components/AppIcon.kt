@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.dp
 import br.com.antoniorafael.sidekicker.R
 import br.com.antoniorafael.sidekicker.data.AppEntry
 import br.com.antoniorafael.sidekicker.sidekicker
-import br.com.antoniorafael.sidekicker.ui.theme.BrandGradient
 
 /** Ícone do app carregado de forma assíncrona e mantido em cache. */
 @Composable
@@ -53,7 +52,7 @@ fun BrandMark(size: Dp, modifier: Modifier = Modifier) {
         modifier
             .size(size)
             .clip(RoundedCornerShape(size * 0.3f))
-            .background(BrandGradient),
+            .background(IconBackground),
         contentAlignment = Alignment.Center,
     ) {
         // Mesmo desenho do ícone adaptativo; o vetor tem 108 de área com o motivo em ~32..76.
@@ -64,3 +63,8 @@ fun BrandMark(size: Dp, modifier: Modifier = Modifier) {
         )
     }
 }
+
+/** Fundo do ícone (mesmo de ic_launcher_background). */
+private val IconBackground = androidx.compose.ui.graphics.Brush.linearGradient(
+    listOf(androidx.compose.ui.graphics.Color(0xFF2B3556), androidx.compose.ui.graphics.Color(0xFF0F1424)),
+)
