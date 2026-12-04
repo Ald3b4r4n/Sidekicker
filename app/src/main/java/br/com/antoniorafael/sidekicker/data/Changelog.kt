@@ -1,0 +1,43 @@
+package br.com.antoniorafael.sidekicker.data
+
+import java.util.Locale
+
+/** Histórico exibido em Sobre > Versões. Mantenha em sincronia com CHANGELOG.md. */
+data class ReleaseNote(
+    val version: String,
+    val date: String,
+    val pt: List<String>,
+    val en: List<String>,
+) {
+    fun notes(locale: Locale = Locale.getDefault()): List<String> =
+        if (locale.language == "pt") pt else en
+}
+
+val Changelog: List<ReleaseNote> = listOf(
+    ReleaseNote(
+        version = "1.0.0",
+        date = "2026-12-04",
+        pt = listOf(
+            "Lançamento inicial do Sidekicker",
+            "Alça na borda da tela: deslize ou toque para abrir a sidebar",
+            "Sidebar com favoritos, todos os apps e busca instantânea",
+            "Favoritos com ordem personalizada (toque e segure no painel para fixar)",
+            "Alça configurável: lado, posição, tamanho, opacidade e cor",
+            "Segure e arraste a alça para reposicioná-la",
+            "Suporte a perfil de trabalho",
+            "Tema claro/escuro, cores dinâmicas e layout adaptado para tablets",
+            "Verificação de novas versões pelo GitHub Releases",
+        ),
+        en = listOf(
+            "Initial Sidekicker release",
+            "Edge handle: swipe or tap to open the sidebar",
+            "Sidebar with favorites, all apps and instant search",
+            "Favorites with custom order (long-press in the panel to pin)",
+            "Configurable handle: side, position, size, opacity and color",
+            "Long-press and drag the handle to move it",
+            "Work profile support",
+            "Light/dark theme, dynamic colors and tablet-friendly layout",
+            "Update check through GitHub Releases",
+        ),
+    ),
+)

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tagline">Seus apps a um deslize da borda</string>
+
+    <string name="notif_channel">Sidebar em execução</string>
+    <string name="notif_title">Sidekicker está ativo</string>
+    <string name="notif_text">Deslize a partir da borda da tela para abrir seus apps</string>
+    <string name="notif_action_open">Abrir</string>
+    <string name="notif_action_stop">Parar</string>
+    <string name="handle_description">Alça do Sidekicker. Deslize ou toque para abrir a sidebar.</string>
+
+    <string name="panel_settings">Configurações</string>
+    <string name="panel_close">Fechar</string>
+    <string name="panel_tab_favorites">Favoritos · %1$d</string>
+    <string name="panel_tab_all">Todos · %1$d</string>
+    <string name="panel_loading">Carregando apps…</string>
+    <string name="panel_no_results">Nenhum app encontrado</string>
+    <string name="panel_no_favorites">Nenhum favorito ainda.\nToque e segure um app em “Todos” para fixá-lo aqui.</string>
+    <string name="panel_hint">Toque e segure um app para mais opções</string>
+    <string name="panel_search_hint">Buscar apps</string>
+    <string name="action_clear">Limpar</string>
+    <string name="menu_favorite">Adicionar aos favoritos</string>
+    <string name="menu_unfavorite">Remover dos favoritos</string>
+    <string name="menu_app_info">Informações do app</string>
+
+    <string name="nav_home">Início</string>
+    <string name="nav_apps">Apps</string>
+    <string name="nav_look">Aparência</string>
+    <string name="nav_about">Sobre</string>
+
+    <string name="home_open_now">Abrir sidebar</string>
+    <string name="home_pick_favorites">Favoritos</string>
+    <string name="home_permissions">Permissões</string>
+    <string name="perm_overlay">Sobrepor a outros apps</string>
+    <string name="perm_overlay_desc">Necessária para exibir a alça e a sidebar</string>
+    <string name="perm_notifications">Notificações</string>
+    <string name="perm_notifications_desc">Mostra a notificação do serviço com atalhos rápidos</string>
+    <string name="perm_battery">Bateria sem restrições</string>
+    <string name="perm_battery_desc">Evita que o sistema feche a sidebar em segundo plano</string>
+    <string name="home_how_to">Como usar</string>
+    <string name="how_swipe">Deslize a partir da borda</string>
+    <string name="how_swipe_desc">Arraste a alça para o centro (ou toque nela) para abrir a sidebar</string>
+    <string name="how_hold_app">Toque e segure um app</string>
+    <string name="how_hold_app_desc">Adicione aos favoritos ou abra as informações do app</string>
+    <string name="how_move_handle">Mova a alça</string>
+    <string name="how_move_handle_desc">Toque e segure a alça e arraste para cima ou para baixo</string>
+    <string name="status_active">Ativo</string>
+    <string name="status_inactive">Inativo</string>
+    <string name="status_active_desc">A alça está aguardando na borda da tela</string>
+    <string name="status_inactive_desc">Ative para exibir a alça</string>
+    <string name="status_needs_permission">Permita “Sobrepor a outros apps” primeiro</string>
+    <string name="action_allow">Permitir</string>
+
+    <string name="apps_title">Apps</string>
+    <string name="apps_subtitle">Escolha os favoritos que aparecem primeiro na sidebar</string>
+    <string name="apps_favorites_section">Favoritos (%1$d)</string>
+    <string name="apps_all_section">Todos os apps (%1$d)</string>
+    <string name="action_move_up">Mover para cima</string>
+    <string name="action_move_down">Mover para baixo</string>
+    <string name="apps_work_profile">Perfil de trabalho</string>
+
+    <string name="look_title">Aparência</string>
+    <string name="look_subtitle">Deixe a sidebar com a sua cara</string>
+    <string name="look_preview">Prévia</string>
+    <string name="look_handle">Alça</string>
+    <string name="look_side">Lado da tela</string>
+    <string name="side_left">Esquerda</string>
+    <string name="side_right">Direita</string>
+    <string name="look_position">Posição vertical</string>
+    <string name="look_height">Altura</string>
+    <string name="look_width">Largura de toque</string>
+    <string name="look_opacity">Opacidade</string>
+    <string name="look_color">Cor</string>
+    <string name="look_panel">Sidebar</string>
+    <string name="look_columns">Colunas</string>
+    <string name="look_labels">Mostrar nomes dos apps</string>
+    <string name="look_tap_open">Abrir com um toque</string>
+    <string name="look_tap_open_desc">Além de deslizar, um toque na alça abre a sidebar</string>
+    <string name="look_haptics">Vibração ao tocar</string>
+    <string name="look_hide_landscape">Ocultar na horizontal</string>
+    <string name="look_theme">Tema</string>
+    <string name="look_theme_mode">Modo de cor</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Escuro</string>
+    <string name="look_dynamic">Cores dinâmicas</string>
+    <string name="look_dynamic_desc">Usar as cores do seu papel de parede (Material You)</string>
+
+    <string name="about_version">Versão %1$s (%2$d)</string>
+    <string name="about_description">Uma sidebar de borda de código aberto para chegar a qualquer app, de qualquer lugar.</string>
+    <string name="about_developer">Desenvolvedor</string>
+    <string name="about_dev_role">CEO da A&amp;R Software Development · Engenheiro de Software</string>
+    <string name="about_dev_bio">Estudante de Engenharia de Software que constrói produtos digitais para resolver problemas reais do dia a dia — com disciplina e obsessão por entregar software que funciona.</string>
+    <string name="about_dev_site">Site pessoal</string>
+    <string name="about_company_bio">Software house premium para sistemas web, apps, automações e MVPs.</string>
+    <string name="about_project">Projeto</string>
+    <string name="about_source">Código-fonte</string>
+    <string name="about_all_releases">Todas as versões (download do APK)</string>
+    <string name="about_privacy">Privacidade</string>
+    <string name="about_privacy_desc">Sem anúncios, sem rastreamento. Sua lista de apps nunca sai do celular.</string>
+    <string name="about_versions">Histórico de versões</string>
+    <string name="about_installed">instalada</string>
+    <string name="about_footer">Licença MIT · Feito no Brasil 🇧🇷</string>
+    <string name="about_check_updates">Verificar atualizações</string>
+    <string name="about_checking">Verificando…</string>
+    <string name="about_update_available">A versão %1$s está disponível</string>
+    <string name="about_download">Baixar atualização</string>
+    <string name="about_up_to_date">Você está na versão mais recente</string>
+    <string name="about_check_again">Verificar de novo</string>
+    <string name="about_update_failed">Não foi possível verificar agora</string>
+</resources>

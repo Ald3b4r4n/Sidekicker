@@ -1,0 +1,25 @@
+# Gradle / build
+.gradle/
+build/
+/app/build/
+/dist/
+local.properties
+.kotlin/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Assinatura (NUNCA versionar)
+keystore/
+keystore.properties
+*.jks
+*.keystore
+
+# APKs de terceiros usados apenas para análise local (não redistribuir)
+reference/
+*.apk
+*.xapk
+*.aab

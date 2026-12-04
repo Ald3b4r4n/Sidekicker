@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Sidekicker</string>
+    <string name="tagline">Your apps, one swipe from the edge</string>
+
+    <!-- Notification -->
+    <string name="notif_channel">Sidebar running</string>
+    <string name="notif_title">Sidekicker is active</string>
+    <string name="notif_text">Swipe from the screen edge to open your apps</string>
+    <string name="notif_action_open">Open</string>
+    <string name="notif_action_stop">Stop</string>
+    <string name="handle_description">Sidekicker handle. Swipe or tap to open the sidebar.</string>
+
+    <!-- Panel -->
+    <string name="panel_settings">Settings</string>
+    <string name="panel_close">Close</string>
+    <string name="panel_tab_favorites">Favorites · %1$d</string>
+    <string name="panel_tab_all">All · %1$d</string>
+    <string name="panel_loading">Loading apps…</string>
+    <string name="panel_no_results">No apps found</string>
+    <string name="panel_no_favorites">No favorites yet.\nLong-press any app in “All” to pin it here.</string>
+    <string name="panel_hint">Long-press an app for more options</string>
+    <string name="panel_search_hint">Search apps</string>
+    <string name="action_clear">Clear</string>
+    <string name="menu_favorite">Add to favorites</string>
+    <string name="menu_unfavorite">Remove from favorites</string>
+    <string name="menu_app_info">App info</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_apps">Apps</string>
+    <string name="nav_look">Appearance</string>
+    <string name="nav_about">About</string>
+
+    <!-- Home -->
+    <string name="home_open_now">Open sidebar</string>
+    <string name="home_pick_favorites">Favorites</string>
+    <string name="home_permissions">Permissions</string>
+    <string name="perm_overlay">Display over other apps</string>
+    <string name="perm_overlay_desc">Required to show the handle and the sidebar</string>
+    <string name="perm_notifications">Notifications</string>
+    <string name="perm_notifications_desc">Shows the service notification with quick actions</string>
+    <string name="perm_battery">Unrestricted battery</string>
+    <string name="perm_battery_desc">Keeps the system from closing the sidebar in the background</string>
+    <string name="home_how_to">How to use</string>
+    <string name="how_swipe">Swipe from the edge</string>
+    <string name="how_swipe_desc">Drag the handle toward the center (or tap it) to open the sidebar</string>
+    <string name="how_hold_app">Long-press an app</string>
+    <string name="how_hold_app_desc">Add it to favorites or open its info</string>
+    <string name="how_move_handle">Move the handle</string>
+    <string name="how_move_handle_desc">Long-press the handle and drag it up or down</string>
+    <string name="status_active">Active</string>
+    <string name="status_inactive">Inactive</string>
+    <string name="status_active_desc">The handle is waiting on the screen edge</string>
+    <string name="status_inactive_desc">Turn on to show the handle</string>
+    <string name="status_needs_permission">Allow “Display over other apps” first</string>
+    <string name="action_allow">Allow</string>
+
+    <!-- Apps -->
+    <string name="apps_title">Apps</string>
+    <string name="apps_subtitle">Pick the favorites that appear first in the sidebar</string>
+    <string name="apps_favorites_section">Favorites (%1$d)</string>
+    <string name="apps_all_section">All apps (%1$d)</string>
+    <string name="action_move_up">Move up</string>
+    <string name="action_move_down">Move down</string>
+    <string name="apps_work_profile">Work profile</string>
+
+    <!-- Appearance -->
+    <string name="look_title">Appearance</string>
+    <string name="look_subtitle">Make the sidebar yours</string>
+    <string name="look_preview">Preview</string>
+    <string name="look_handle">Handle</string>
+    <string name="look_side">Screen side</string>
+    <string name="side_left">Left</string>
+    <string name="side_right">Right</string>
+    <string name="look_position">Vertical position</string>
+    <string name="look_height">Height</string>
+    <string name="look_width">Touch width</string>
+    <string name="look_opacity">Opacity</string>
+    <string name="look_color">Color</string>
+    <string name="look_panel">Sidebar</string>
+    <string name="look_columns">Columns</string>
+    <string name="look_labels">Show app names</string>
+    <string name="look_tap_open">Open with a tap</string>
+    <string name="look_tap_open_desc">Besides swiping, a tap on the handle opens the sidebar</string>
+    <string name="look_haptics">Vibration feedback</string>
+    <string name="look_hide_landscape">Hide in landscape</string>
+    <string name="look_theme">Theme</string>
+    <string name="look_theme_mode">Color mode</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="look_dynamic">Dynamic colors</string>
+    <string name="look_dynamic_desc">Use colors from your wallpaper (Material You)</string>
+
+    <!-- About -->
+    <string name="about_version">Version %1$s (%2$d)</string>
+    <string name="about_description">An open-source edge sidebar to reach any app from anywhere.</string>
+    <string name="about_developer">Developer</string>
+    <string name="about_dev_role">CEO at A&amp;R Software Development · Software Engineer</string>
+    <string name="about_dev_bio">Software Engineering student who builds digital products that solve real, everyday problems — with discipline and a focus on shipping software that works.</string>
+    <string name="about_dev_site">Personal website</string>
+    <string name="about_company_bio">Premium software house for web systems, apps, automations and MVPs.</string>
+    <string name="about_project">Project</string>
+    <string name="about_source">Source code</string>
+    <string name="about_all_releases">All releases (APK downloads)</string>
+    <string name="about_privacy">Privacy</string>
+    <string name="about_privacy_desc">No ads, no tracking. Your app list never leaves your phone.</string>
+    <string name="about_versions">Version history</string>
+    <string name="about_installed">installed</string>
+    <string name="about_footer">MIT License · Made in Brazil 🇧🇷</string>
+    <string name="about_check_updates">Check for updates</string>
+    <string name="about_checking">Checking…</string>
+    <string name="about_update_available">Version %1$s is available</string>
+    <string name="about_download">Download update</string>
+    <string name="about_up_to_date">You are on the latest version</string>
+    <string name="about_check_again">Check again</string>
+    <string name="about_update_failed">Could not check right now</string>
+</resources>
