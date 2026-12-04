@@ -2,15 +2,20 @@ package br.com.antoniorafael.sidekicker.overlay
 
 import android.content.Context
 import android.os.Build
+import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import br.com.antoniorafael.sidekicker.data.VibrationStrength
 
 /**
- * Vibração curta usando o Vibrator direto.
+ * Vibração ao abrir a sidebar.
  *
- * View.performHapticFeedback depende da opção "vibração ao toque" do sistema e, em janelas
- * de overlay, alguns sistemas (ex.: HyperOS) a ignoram ou deixam fraca demais.
+ * Na v1.1.1 usávamos os efeitos prontos do sistema (EFFECT_CLICK). O Android trata esses efeitos
+ * curtos como "vibração ao toque", que o HyperOS e outros sistemas silenciam ou deixam quase
+ * imperceptível. Agora tocamos um pulso de duração e força definidas (como o Panels, que usa
+ * `vibrate(ms)`) e, no Android 13+, marcamos o uso como HARDWARE_FEEDBACK, que não depende
+ * da opção "vibração ao toque" do sistema.
  */
 class Haptics(context: Context) {
 
@@ -22,28 +27,23 @@ class Haptics(context: Context) {
             context.getSystemService(Vibrator::class.java)
         }
 
-    /** Toque curto e seco ao abrir a sidebar. */
-    fun click() = play(
-        predefined = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) VibrationEffect.EFFECT_CLICK else null,
-        fallbackMs = 18,
-    )
+    /** Pulso ao abrir a sidebar. */
+    fun click(strength: VibrationStrength) = pulse(strength.durationMs, strength.amplitude)
 
-    /** Toque mais forte ao entrar no modo de arrastar a alça. */
-    fun heavy() = play(
-        predefined = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) VibrationEffect.EFFECT_HEAVY_CLICK else null,
-        fallbackMs = 35,
-    )
+    /** Pulso mais longo ao entrar no modo de arrastar a alça. */
+    fun heavy(strength: VibrationStrength) = pulse(strength.durationMs + 25, 255)
 
-    private fun play(predefined: Int?, fallbackMs: Long) {
+    private fun pulse(durationMs: Long, amplitude: Int) {
         val v = vibrator ?: return
         if (!v.hasVibrator()) return
         runCatching {
-            val effect = if (predefined != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                VibrationEffect.createPredefined(predefined)
+            val amp = if (v.hasAmplitudeControl()) amplitude.coerceIn(1, 255) else VibrationEffect.DEFAULT_AMPLITUDE
+            val effect = VibrationEffect.createOneShot(durationMs, amp)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                v.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_HARDWARE_FEEDBACK))
             } else {
-                VibrationEffect.createOneShot(fallbackMs, VibrationEffect.DEFAULT_AMPLITUDE)
+                v.vibrate(effect)
             }
-            v.vibrate(effect)
         }
     }
 }

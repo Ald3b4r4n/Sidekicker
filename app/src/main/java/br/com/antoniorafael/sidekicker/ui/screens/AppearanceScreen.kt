@@ -11,6 +11,9 @@ import androidx.compose.material.icons.rounded.SortByAlpha
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.luminance
 import br.com.antoniorafael.sidekicker.data.FavoritesSort
+import br.com.antoniorafael.sidekicker.data.VibrationStrength
+import br.com.antoniorafael.sidekicker.overlay.Haptics
+import androidx.compose.ui.platform.LocalContext
 import br.com.antoniorafael.sidekicker.ui.components.ColorPickerDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -304,8 +307,31 @@ private fun PanelCardSettings(s: SidebarSettings, commit: ((SidebarSettings) -> 
         SwitchRow(Icons.Rounded.TouchApp, stringResource(R.string.look_tap_open), stringResource(R.string.look_tap_open_desc), s.openOnTap) { v ->
             commit { it.copy(openOnTap = v) }
         }
-        SwitchRow(Icons.Rounded.Vibration, stringResource(R.string.look_haptics), null, s.haptics) { v ->
+        val context = LocalContext.current
+        val haptics = remember(context) { Haptics(context) }
+        SwitchRow(Icons.Rounded.Vibration, stringResource(R.string.look_haptics), stringResource(R.string.look_haptics_desc), s.haptics) { v ->
             commit { it.copy(haptics = v) }
+            if (v) haptics.click(s.vibrationStrength)
+        }
+        if (s.haptics) {
+            // Ao tocar numa opção, o celular vibra com aquela força (prévia).
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 8.dp)) {
+                val options = listOf(
+                    VibrationStrength.LIGHT to R.string.vibration_light,
+                    VibrationStrength.MEDIUM to R.string.vibration_medium,
+                    VibrationStrength.STRONG to R.string.vibration_strong,
+                )
+                options.forEachIndexed { i, (strength, label) ->
+                    SegmentedButton(
+                        selected = s.vibrationStrength == strength,
+                        onClick = {
+                            haptics.click(strength)
+                            commit { it.copy(vibrationStrength = strength) }
+                        },
+                        shape = SegmentedButtonDefaults.itemShape(i, options.size),
+                    ) { Text(stringResource(label)) }
+                }
+            }
         }
         SwitchRow(Icons.Rounded.ScreenRotation, stringResource(R.string.look_hide_landscape), null, s.hideInLandscape) { v ->
             commit { it.copy(hideInLandscape = v) }

@@ -9,6 +9,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import br.com.antoniorafael.sidekicker.data.Side
+import br.com.antoniorafael.sidekicker.data.VibrationStrength
 import kotlin.math.abs
 
 /**
@@ -36,6 +37,7 @@ class EdgeHandleView(
         set(value) { field = value; invalidate() }
     var openOnTap = true
     var haptics = true
+    var vibrationStrength = VibrationStrength.MEDIUM
 
     private val vibration = Haptics(context)
     private val density = resources.displayMetrics.density
@@ -56,7 +58,7 @@ class EdgeHandleView(
         if (!consumed && !movedFar) {
             dragging = true
             startY = callbacks.onDragStart()
-            if (haptics) vibration.heavy()
+            if (haptics) vibration.heavy(vibrationStrength)
             invalidate()
         }
     }
@@ -99,7 +101,7 @@ class EdgeHandleView(
                 val inward = if (side == Side.RIGHT) -dx else dx
                 if (!consumed && inward > slop * 1.5f && inward > abs(dy) * 0.6f) {
                     consumed = true
-                    if (haptics) vibration.click()
+                    if (haptics) vibration.click(vibrationStrength)
                     callbacks.onOpenRequested()
                 }
             }
@@ -110,7 +112,7 @@ class EdgeHandleView(
                     dragging = false
                     callbacks.onDragEnd()
                 } else if (e.actionMasked == MotionEvent.ACTION_UP && !consumed && !movedFar && openOnTap) {
-                    if (haptics) vibration.click()
+                    if (haptics) vibration.click(vibrationStrength)
                     performClick()
                     callbacks.onOpenRequested()
                 }

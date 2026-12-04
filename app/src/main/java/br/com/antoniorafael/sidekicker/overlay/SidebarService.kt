@@ -218,6 +218,7 @@ class SidebarService : Service() {
         view.opacity = s.handleOpacity
         view.openOnTap = s.openOnTap
         view.haptics = s.haptics
+        view.vibrationStrength = s.vibrationStrength
         view.contentDescription = getString(R.string.handle_description)
 
         val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE

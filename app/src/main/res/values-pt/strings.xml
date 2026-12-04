@@ -139,4 +139,8 @@
     <string name="look_fav_order_desc">A–Z mantém os favoritos em ordem alfabética; Manual permite reordenar em Apps</string>
     <string name="fav_order_az">A–Z</string>
     <string name="fav_order_custom">Manual</string>
+    <string name="look_haptics_desc">Vibra quando a sidebar abre. Toque numa força para sentir</string>
+    <string name="vibration_light">Leve</string>
+    <string name="vibration_medium">Média</string>
+    <string name="vibration_strong">Forte</string>
 </resources>

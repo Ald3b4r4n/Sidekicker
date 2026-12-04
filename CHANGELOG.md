@@ -4,6 +4,20 @@ Todas as mudanças relevantes do Sidekicker. Formato baseado em [Keep a Changelo
 
 *All notable changes to Sidekicker. Based on Keep a Changelog; versions follow Semantic Versioning.*
 
+## [1.2.1] - 2026-12-04
+
+### 🇧🇷 Correções
+- **A vibração ao abrir a sidebar não funcionava em alguns aparelhos (ex.: Xiaomi/Poco com HyperOS).** Antes o app usava o "clique" pronto do sistema, que o Android trata como vibração de toque e alguns sistemas silenciam. Agora o app toca um pulso com duração e força próprias e, no Android 13+, marca a vibração como resposta física, que não depende da opção "vibração ao toque" do sistema.
+
+### 🇧🇷 Novidades
+- Força da vibração (Leve, Média ou Forte) em Aparência → Vibração ao tocar. Ao tocar numa opção, o celular vibra para você sentir.
+
+### 🇺🇸 Fixes
+- **Opening vibration didn't work on some devices (e.g. Xiaomi/Poco on HyperOS).** The app used the system's predefined "click", which Android treats as touch feedback and some systems mute. It now plays its own pulse with set duration and strength and, on Android 13+, tags it as hardware feedback, which doesn't depend on the system "touch vibration" option.
+
+### 🇺🇸 What's new
+- Vibration strength (Light, Medium or Strong) under Appearance → Vibration feedback. Tapping an option vibrates so you can feel it.
+
 ## [1.2.0] - 2026-12-04
 
 ### 🇧🇷 Novidades

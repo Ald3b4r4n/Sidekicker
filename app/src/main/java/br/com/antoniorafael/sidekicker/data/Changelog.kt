@@ -15,6 +15,18 @@ data class ReleaseNote(
 
 val Changelog: List<ReleaseNote> = listOf(
     ReleaseNote(
+        version = "1.2.1",
+        date = "2026-12-04",
+        pt = listOf(
+            "Corrigida a vibração ao abrir a sidebar em aparelhos que silenciavam a vibração de toque (ex.: HyperOS)",
+            "Força da vibração ajustável: Leve, Média ou Forte",
+        ),
+        en = listOf(
+            "Fixed the opening vibration on devices that muted touch vibration (e.g. HyperOS)",
+            "Adjustable vibration strength: Light, Medium or Strong",
+        ),
+    ),
+    ReleaseNote(
         version = "1.2.0",
         date = "2026-12-04",
         pt = listOf(

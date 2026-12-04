@@ -24,6 +24,13 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 /** Como os favoritos aparecem: A–Z (padrão) ou na ordem definida pelo usuário. */
 enum class FavoritesSort { ALPHABETICAL, CUSTOM }
 
+/** Força da vibração ao abrir a sidebar: duração (ms) e amplitude (1..255). */
+enum class VibrationStrength(val durationMs: Long, val amplitude: Int) {
+    LIGHT(20, 150),
+    MEDIUM(35, 210),
+    STRONG(55, 255),
+}
+
 /** Todas as preferências do usuário. Valores padrão = primeira execução. */
 data class SidebarSettings(
     val enabled: Boolean = false,
@@ -39,6 +46,7 @@ data class SidebarSettings(
     val showLabels: Boolean = true,
     val openOnTap: Boolean = true,
     val haptics: Boolean = true,
+    val vibrationStrength: VibrationStrength = VibrationStrength.MEDIUM,
     val hideInLandscape: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColor: Boolean = false,
@@ -97,6 +105,7 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         val showLabels = booleanPreferencesKey("show_labels")
         val openOnTap = booleanPreferencesKey("open_on_tap")
         val haptics = booleanPreferencesKey("haptics")
+        val vibrationStrength = stringPreferencesKey("vibration_strength")
         val hideInLandscape = booleanPreferencesKey("hide_in_landscape")
         val themeMode = stringPreferencesKey("theme_mode")
         val dynamicColor = booleanPreferencesKey("dynamic_color")
@@ -145,6 +154,8 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
             showLabels = p[Keys.showLabels] ?: d.showLabels,
             openOnTap = p[Keys.openOnTap] ?: d.openOnTap,
             haptics = p[Keys.haptics] ?: d.haptics,
+            vibrationStrength = p[Keys.vibrationStrength]?.let { runCatching { VibrationStrength.valueOf(it) }.getOrNull() }
+                ?: d.vibrationStrength,
             hideInLandscape = p[Keys.hideInLandscape] ?: d.hideInLandscape,
             themeMode = p[Keys.themeMode]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() }
                 ?: d.themeMode,
@@ -167,6 +178,7 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         p[Keys.showLabels] = s.showLabels
         p[Keys.openOnTap] = s.openOnTap
         p[Keys.haptics] = s.haptics
+        p[Keys.vibrationStrength] = s.vibrationStrength.name
         p[Keys.hideInLandscape] = s.hideInLandscape
         p[Keys.themeMode] = s.themeMode.name
         p[Keys.dynamicColor] = s.dynamicColor
