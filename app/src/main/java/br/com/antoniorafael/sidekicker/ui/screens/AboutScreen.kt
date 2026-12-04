@@ -19,13 +19,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Business
 import androidx.compose.material.icons.rounded.Code
-import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.SystemUpdate
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -54,6 +52,7 @@ import br.com.antoniorafael.sidekicker.ui.components.BrandMark
 import br.com.antoniorafael.sidekicker.ui.components.ScreenList
 import br.com.antoniorafael.sidekicker.ui.components.SectionCard
 import br.com.antoniorafael.sidekicker.ui.components.SettingRow
+import br.com.antoniorafael.sidekicker.ui.components.UpdatePanel
 import br.com.antoniorafael.sidekicker.ui.screen
 import br.com.antoniorafael.sidekicker.ui.theme.BrandGradient
 
@@ -223,18 +222,7 @@ private fun UpdateBlock(update: UpdateUi, onCheck: () -> Unit, open: (String) ->
                 Text(stringResource(R.string.about_checking))
             }
             is UpdateUi.Done -> when (val r = update.result) {
-                is UpdateResult.Available -> {
-                    Text(
-                        stringResource(R.string.about_update_available, r.release.version),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Button(onClick = { open(r.release.apkUrl ?: r.release.pageUrl) }) {
-                        Icon(Icons.Rounded.Download, null, Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.about_download))
-                    }
-                }
+                is UpdateResult.Available -> UpdatePanel(r.release)
                 UpdateResult.UpToDate -> {
                     Text(stringResource(R.string.about_up_to_date), color = MaterialTheme.colorScheme.tertiary)
                     OutlinedButton(onClick = onCheck) { Text(stringResource(R.string.about_check_again)) }

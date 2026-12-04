@@ -33,7 +33,8 @@ O **Sidekicker** é uma sidebar de borda para Android, de código aberto. Uma al
 - **Tema claro, escuro ou do sistema**, cores dinâmicas (Material You) e layout que se adapta a celulares, tablets e paisagem.
 - **Perfil de trabalho** suportado (apps com o selo de trabalho aparecem normalmente).
 - **Liga sozinho** após reiniciar o aparelho.
-- **Sistema de versões**: a tela *Sobre* mostra o histórico e verifica novas versões no GitHub Releases.
+- **Sistema de versões**: a tela *Sobre* mostra o histórico de versões.
+- **Atualização pelo próprio app**: ao abrir, o Sidekicker verifica o GitHub Releases; um toque baixa o APK, confere SHA-256, pacote, versão e assinatura, e abre o instalador do Android.
 
 ### 📥 Download
 
@@ -48,7 +49,8 @@ Baixe o APK mais recente em **[Releases](https://github.com/Ald3b4r4n/Sidekicker
 | Notificações | Exibir a notificação do serviço, com atalhos *Abrir* e *Parar* |
 | Iniciar com o sistema | Religar a sidebar após reiniciar |
 | Ignorar otimização de bateria | Pedir, pelo diálogo do sistema, para a sidebar não ser fechada em segundo plano |
-| Internet | **Somente** para consultar a última versão no GitHub |
+| Internet | **Somente** para consultar e baixar novas versões do GitHub |
+| Instalar apps desconhecidos | Abrir o instalador do Android com a atualização baixada (você sempre confirma) |
 
 A lista de apps é obtida via `LauncherApps` + `<queries>` (só apps com ícone no launcher), **sem** `QUERY_ALL_PACKAGES`. Nada sai do aparelho.
 
@@ -58,6 +60,8 @@ A lista de apps é obtida via `LauncherApps` + `<queries>` (só apps com ícone 
 2. Deslize a partir da borda direita (padrão) para abrir a sidebar.
 3. Em **Apps**, marque seus favoritos com a ⭐ e ordene com as setas.
 4. Em **Aparência**, ajuste a alça e o painel; a prévia mostra o resultado em tempo real.
+
+> O aviso "Sidekicker exibido sobre outros apps" é do próprio Android. Para escondê-lo, toque e segure a notificação e desative essa categoria.
 
 > Dica: em aparelhos Xiaomi, Samsung, Huawei e afins, coloque o Sidekicker como **bateria sem restrições** para o sistema não fechar o serviço.
 
@@ -95,7 +99,7 @@ O projeto segue **[Semantic Versioning](https://semver.org/lang/pt-BR/)**. A ver
 .\scripts\release.ps1
 ```
 
-O script compila o release com Gradle, gera `dist/Sidekicker-vX.Y.Z.apk` e o `.sha256`, cria a tag `vX.Y.Z` e publica o **GitHub Release** com as notas do CHANGELOG. O app instalado detecta a nova versão em *Sobre → Verificar atualizações*.
+O script compila o release com Gradle, gera `dist/Sidekicker-vX.Y.Z.apk` e o `.sha256`, cria a tag `vX.Y.Z` e publica o **GitHub Release** com as notas do CHANGELOG. O app instalado detecta a nova versão sozinho ao abrir e se atualiza com um toque.
 
 ### 🧱 Arquitetura
 
@@ -150,7 +154,8 @@ Criado por **Antônio Rafael**, CEO da A&R Software Development e engenheiro de 
 - **Light, dark or system theme**, dynamic colors (Material You) and a layout that adapts to phones, tablets and landscape.
 - **Work profile** support.
 - **Starts automatically** after reboot.
-- **Versioning built in**: the *About* screen shows the version history and checks GitHub Releases for updates.
+- **Versioning built in**: the *About* screen shows the version history.
+- **In-app updates**: on launch Sidekicker checks GitHub Releases; one tap downloads the APK, verifies SHA-256, package, version and signature, and opens the Android installer.
 
 ### 📥 Download
 
@@ -165,7 +170,8 @@ Grab the latest APK from **[Releases](https://github.com/Ald3b4r4n/Sidekicker/re
 | Notifications | Show the service notification with *Open* and *Stop* actions |
 | Run at startup | Re-enable the sidebar after a reboot |
 | Ignore battery optimizations | Ask, through the system dialog, that the sidebar not be killed in the background |
-| Internet | **Only** to check the latest version on GitHub |
+| Internet | **Only** to check and download new versions from GitHub |
+| Install unknown apps | Open the Android installer with the downloaded update (you always confirm) |
 
 Apps are listed through `LauncherApps` + `<queries>` (launcher apps only), **without** `QUERY_ALL_PACKAGES`. Nothing leaves your device.
 
@@ -175,6 +181,8 @@ Apps are listed through `LauncherApps` + `<queries>` (launcher apps only), **wit
 2. Swipe in from the right edge (default) to open the sidebar.
 3. In **Apps**, star your favorites and sort them with the arrows.
 4. In **Appearance**, tune the handle and panel; the preview updates live.
+
+> The "Sidekicker displayed over other apps" notice comes from Android itself. To hide it, long-press the notification and turn off that category.
 
 > Tip: on Xiaomi, Samsung, Huawei and similar devices, set Sidekicker's battery usage to **unrestricted** so the system doesn't kill the service.
 

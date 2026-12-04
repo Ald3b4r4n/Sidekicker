@@ -11,6 +11,8 @@ data class ReleaseInfo(
     val version: String,
     val pageUrl: String,
     val apkUrl: String?,
+    val apkSize: Long = 0,
+    val sha256Url: String? = null,
     val notes: String,
 )
 
@@ -42,14 +44,22 @@ object UpdateChecker {
                 val tag = json.optString("tag_name").removePrefix("v")
                 val assets = json.optJSONArray("assets")
                 var apk: String? = null
+                var apkSize = 0L
+                var sha: String? = null
                 if (assets != null) for (i in 0 until assets.length()) {
-                    val url = assets.getJSONObject(i).optString("browser_download_url")
-                    if (url.endsWith(".apk")) { apk = url; break }
+                    val asset = assets.getJSONObject(i)
+                    val url = asset.optString("browser_download_url")
+                    when {
+                        url.endsWith(".apk") && apk == null -> { apk = url; apkSize = asset.optLong("size") }
+                        url.endsWith(".apk.sha256") -> sha = url
+                    }
                 }
                 val info = ReleaseInfo(
                     version = tag,
                     pageUrl = json.optString("html_url", RELEASES_URL),
                     apkUrl = apk,
+                    apkSize = apkSize,
+                    sha256Url = sha,
                     notes = json.optString("body"),
                 )
                 if (compareVersions(tag, currentVersion.substringBefore('-')) > 0) {

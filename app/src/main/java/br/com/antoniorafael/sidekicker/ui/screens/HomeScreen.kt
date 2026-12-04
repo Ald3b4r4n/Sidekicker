@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material.icons.rounded.PanTool
 import androidx.compose.material.icons.rounded.Star
@@ -53,6 +54,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.com.antoniorafael.sidekicker.MainViewModel
 import br.com.antoniorafael.sidekicker.R
+import br.com.antoniorafael.sidekicker.UpdateUi
+import br.com.antoniorafael.sidekicker.data.UpdateResult
+import br.com.antoniorafael.sidekicker.ui.components.UpdatePanel
 import br.com.antoniorafael.sidekicker.ui.Dest
 import br.com.antoniorafael.sidekicker.ui.components.BrandMark
 import br.com.antoniorafael.sidekicker.ui.components.IconBadge
@@ -78,7 +82,13 @@ fun HomeScreen(vm: MainViewModel, padding: PaddingValues, onNavigate: (Dest) -> 
         )
     }
 
+    val update by vm.update.collectAsStateWithLifecycle()
+    val available = ((update as? UpdateUi.Done)?.result as? UpdateResult.Available)?.release
+
     ScreenList(padding.screen()) {
+        if (available != null) {
+            item { UpdatePanel(available) }
+        }
         item {
             HeroCard(
                 active = settings.enabled && running,
@@ -149,6 +159,7 @@ fun HomeScreen(vm: MainViewModel, padding: PaddingValues, onNavigate: (Dest) -> 
                 SettingRow(Icons.Rounded.Swipe, stringResource(R.string.how_swipe), stringResource(R.string.how_swipe_desc))
                 SettingRow(Icons.Rounded.TouchApp, stringResource(R.string.how_hold_app), stringResource(R.string.how_hold_app_desc))
                 SettingRow(Icons.Rounded.PanTool, stringResource(R.string.how_move_handle), stringResource(R.string.how_move_handle_desc))
+                SettingRow(Icons.Rounded.NotificationsOff, stringResource(R.string.how_overlay_notice), stringResource(R.string.how_overlay_notice_desc))
             }
         }
     }

@@ -108,4 +108,26 @@
     <string name="about_up_to_date">Você está na versão mais recente</string>
     <string name="about_check_again">Verificar de novo</string>
     <string name="about_update_failed">Não foi possível verificar agora</string>
+
+    <string name="update_body">Baixe e instale sem sair do app</string>
+    <string name="update_size">%1$s MB</string>
+    <string name="update_install">Baixar e instalar</string>
+    <string name="update_downloading">Baixando… %1$d%%</string>
+    <string name="update_downloading_unknown">Baixando…</string>
+    <string name="update_cancel">Cancelar</string>
+    <string name="update_permission_text">Para instalar a atualização, permita que o Sidekicker instale apps. Isso só precisa ser feito uma vez.</string>
+    <string name="update_permission_button">Permitir instalar atualizações</string>
+    <string name="update_verified">Download verificado (SHA-256 e assinatura)</string>
+    <string name="update_ready">O Android vai pedir para confirmar a instalação. Suas configurações são mantidas.</string>
+    <string name="update_install_now">Instalar agora</string>
+    <string name="update_fail_checksum">O arquivo baixado não confere com o hash publicado. Tente de novo.</string>
+    <string name="update_fail_package">O arquivo baixado não é uma atualização do Sidekicker.</string>
+    <string name="update_fail_signature">A atualização foi assinada com outra chave e não pode substituir esta versão.</string>
+    <string name="update_fail_not_newer">A versão baixada não é mais nova que a instalada.</string>
+    <string name="update_fail_network">Falha no download. Verifique a conexão e tente de novo.</string>
+    <string name="update_retry">Tentar de novo</string>
+    <string name="update_open_github">Ver a versão no GitHub</string>
+
+    <string name="how_overlay_notice">Aviso “exibido sobre outros apps”</string>
+    <string name="how_overlay_notice_desc">Essa notificação é do Android, não do Sidekicker. Para escondê-la, toque e segure nela e desative essa categoria.</string>
 </resources>

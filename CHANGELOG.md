@@ -4,6 +4,22 @@ Todas as mudanças relevantes do Sidekicker. Formato baseado em [Keep a Changelo
 
 *All notable changes to Sidekicker. Based on Keep a Changelog; versions follow Semantic Versioning.*
 
+## [1.1.0] - 2026-12-04
+
+### 🇧🇷 Novidades
+- **Atualização pelo próprio app**: ao abrir, o Sidekicker verifica se há versão nova; um toque baixa o APK, confere SHA-256, pacote, versão e assinatura, e abre o instalador do Android. Também disponível em Sobre → Verificar atualizações.
+
+### 🇧🇷 Correções
+- O aviso do Android "Sidekicker exibido sobre outros apps" não reaparece mais a cada abertura e fechamento da sidebar. A alça agora fica transparente e sem toque enquanto o painel está aberto, em vez de sair da tela.
+- Dica na tela Início explicando como desativar esse aviso do sistema.
+
+### 🇺🇸 What's new
+- **In-app updates**: on launch Sidekicker checks for a new version; one tap downloads the APK, verifies SHA-256, package, version and signature, and opens the Android installer. Also under About → Check for updates.
+
+### 🇺🇸 Fixes
+- Android's "Sidekicker displayed over other apps" notice no longer pops up again on every sidebar open/close. The handle now turns transparent and untouchable while the panel is open instead of leaving the screen.
+- Home screen tip explaining how to turn that system notice off.
+
 ## [1.0.1] - 2026-12-04
 
 ### 🇧🇷 Correções

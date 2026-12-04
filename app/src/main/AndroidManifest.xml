@@ -14,6 +14,8 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Somente para verificar novas versões no GitHub Releases -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Atualização pelo próprio app: abre o instalador do Android com o APK da release -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- Visibilidade limitada a apps com ícone no launcher (sem QUERY_ALL_PACKAGES) -->
     <queries>
@@ -43,6 +45,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- APK de atualização baixado pelo próprio app (lido pelo instalador do Android) -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.updates"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/update_paths" />
+        </provider>
 
         <service
             android:name=".overlay.SidebarService"

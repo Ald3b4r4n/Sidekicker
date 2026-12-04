@@ -116,4 +116,27 @@
     <string name="about_up_to_date">You are on the latest version</string>
     <string name="about_check_again">Check again</string>
     <string name="about_update_failed">Could not check right now</string>
+
+    <!-- In-app update -->
+    <string name="update_body">Download and install without leaving the app</string>
+    <string name="update_size">%1$s MB</string>
+    <string name="update_install">Download and install</string>
+    <string name="update_downloading">Downloading… %1$d%%</string>
+    <string name="update_downloading_unknown">Downloading…</string>
+    <string name="update_cancel">Cancel</string>
+    <string name="update_permission_text">To install the update, allow Sidekicker to install apps. You only need to do this once.</string>
+    <string name="update_permission_button">Allow installing updates</string>
+    <string name="update_verified">Download verified (SHA-256 and signature)</string>
+    <string name="update_ready">Android will ask you to confirm the installation. Your settings are kept.</string>
+    <string name="update_install_now">Install now</string>
+    <string name="update_fail_checksum">The downloaded file did not match the published checksum. Try again.</string>
+    <string name="update_fail_package">The downloaded file is not a Sidekicker update.</string>
+    <string name="update_fail_signature">The update was signed with a different key and cannot replace this version.</string>
+    <string name="update_fail_not_newer">The downloaded version is not newer than the installed one.</string>
+    <string name="update_fail_network">Download failed. Check your connection and try again.</string>
+    <string name="update_retry">Try again</string>
+    <string name="update_open_github">View release on GitHub</string>
+
+    <string name="how_overlay_notice">“Displayed over other apps” notice</string>
+    <string name="how_overlay_notice_desc">That notification comes from Android, not from Sidekicker. To hide it, long-press it and turn off that category.</string>
 </resources>

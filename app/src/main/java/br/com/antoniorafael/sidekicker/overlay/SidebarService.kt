@@ -222,14 +222,20 @@ class SidebarService : Service() {
 
         val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val hidden = (s.hideInLandscape && landscape) || panelAttached
-        view.visibility = if (hidden) View.GONE else View.VISIBLE
+        // A janela da alça NUNCA sai de VISIBLE: só fica transparente e sem toque.
+        // O Android publica o aviso "<app> exibido sobre outros apps" sempre que o app passa de
+        // "nenhuma janela de overlay visível" para "alguma visível"; esconder a alça com GONE
+        // (ou removê-la) fazia o aviso reaparecer a cada abertura/fechamento do painel.
+        view.visibility = View.VISIBLE
+        view.alpha = if (hidden) 0f else 1f
 
         handleParams.apply {
             type = overlayType
             format = PixelFormat.TRANSLUCENT
             flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                (if (hidden) WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE else 0)
             width = dp(s.handleWidthDp)
             height = dp(s.handleHeightDp)
             gravity = Gravity.TOP or (if (s.side == Side.RIGHT) Gravity.RIGHT else Gravity.LEFT)
@@ -322,7 +328,7 @@ class SidebarService : Service() {
             }
         }
         panelState.targetState = true
-        handle?.visibility = View.GONE
+        syncHandle() // alça fica transparente e sem toque enquanto o painel está aberto
     }
 
     private fun closePanel() {
@@ -332,12 +338,12 @@ class SidebarService : Service() {
     /** Chamado quando a animação de saída termina. */
     private fun removePanel() {
         val root = panelRoot ?: return
-        if (panelAttached) {
-            runCatching { wm.removeViewImmediate(root) }
-            panelAttached = false
-        }
+        val wasAttached = panelAttached
+        panelAttached = false
         panelState.targetState = false
+        // Primeiro a alça volta a aparecer, depois o painel sai: sempre há uma janela visível.
         syncHandle()
+        if (wasAttached) runCatching { wm.removeViewImmediate(root) }
     }
 
     private fun launch(entry: AppEntry) {

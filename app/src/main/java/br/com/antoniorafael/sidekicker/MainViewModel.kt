@@ -88,9 +88,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         SidebarService.start(getApplication(), SidebarService.ACTION_OPEN)
     }
 
-    fun checkForUpdates() {
+    init {
+        // Checagem silenciosa ao abrir: só aparece algo se houver versão nova.
+        checkForUpdates(silent = true)
+    }
+
+    fun checkForUpdates(silent: Boolean = false) {
         if (_update.value == UpdateUi.Checking) return
-        _update.value = UpdateUi.Checking
-        viewModelScope.launch { _update.value = UpdateUi.Done(UpdateChecker.check()) }
+        if (!silent) _update.value = UpdateUi.Checking
+        viewModelScope.launch {
+            val result = UpdateChecker.check()
+            _update.value = when {
+                silent && result !is UpdateResult.Available -> UpdateUi.Idle
+                else -> UpdateUi.Done(result)
+            }
+        }
     }
 }

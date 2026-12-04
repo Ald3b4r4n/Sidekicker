@@ -15,6 +15,20 @@ data class ReleaseNote(
 
 val Changelog: List<ReleaseNote> = listOf(
     ReleaseNote(
+        version = "1.1.0",
+        date = "2026-12-04",
+        pt = listOf(
+            "Atualização pelo próprio app: baixa, verifica (SHA-256 e assinatura) e instala a nova versão",
+            "Verificação automática de nova versão ao abrir o app",
+            "O aviso \"exibido sobre outros apps\" não reaparece mais a cada abertura da sidebar",
+        ),
+        en = listOf(
+            "In-app updates: downloads, verifies (SHA-256 and signature) and installs the new version",
+            "Automatic new-version check when the app opens",
+            "The \"displayed over other apps\" notice no longer pops up on every sidebar open",
+        ),
+    ),
+    ReleaseNote(
         version = "1.0.1",
         date = "2026-12-04",
         pt = listOf(
