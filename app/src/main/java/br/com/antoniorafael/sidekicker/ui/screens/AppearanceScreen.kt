@@ -1,9 +1,17 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 
 package br.com.antoniorafael.sidekicker.ui.screens
 
 import android.os.Build
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.SortByAlpha
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.luminance
+import br.com.antoniorafael.sidekicker.data.FavoritesSort
+import br.com.antoniorafael.sidekicker.ui.components.ColorPickerDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -199,28 +207,69 @@ private fun HandleCard(
             onCommit = { v -> commit { it.copy(handleOpacity = v) } },
         )
         SettingRow(Icons.Rounded.ColorLens, stringResource(R.string.look_color))
-        Row(
-            Modifier.fillMaxWidth().padding(start = 74.dp, end = 20.dp, bottom = 8.dp),
+        var picker by remember { mutableStateOf(false) }
+        FlowRow(
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            AccentPalette.forEach { c ->
-                val selected = s.accent == c
+            // Cor personalizada atual (fora da paleta) aparece primeiro.
+            val colors = if (s.accent in AccentPalette) AccentPalette else listOf(s.accent) + AccentPalette
+            colors.forEach { c ->
+                ColorSwatch(Color(c), selected = s.accent == c) { commit { it.copy(accent = c) } }
+            }
+            // Abre o seletor de espectro
+            Box(
+                Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(Brush.sweepGradient((0..6).map { Color.hsv(it * 60f % 360f, 0.85f, 1f) }))
+                    .clickable { picker = true },
+                contentAlignment = Alignment.Center,
+            ) {
                 Box(
-                    Modifier
-                        .size(32.dp)
-                        .clip(CircleShape)
-                        .background(Color(c))
-                        .border(
-                            width = if (selected) 3.dp else 0.dp,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            shape = CircleShape,
-                        )
-                        .clickable { commit { it.copy(accent = c) } },
+                    Modifier.size(22.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainer),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (selected) Icon(Icons.Rounded.Check, null, tint = Color.Black.copy(alpha = 0.7f), modifier = Modifier.size(18.dp))
+                    Icon(
+                        Icons.Rounded.Add, stringResource(R.string.look_custom_color),
+                        tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(16.dp),
+                    )
                 }
             }
+        }
+        if (picker) {
+            ColorPickerDialog(
+                initial = s.accent,
+                onDismiss = { picker = false },
+                onPick = { c -> picker = false; commit { it.copy(accent = c) } },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ColorSwatch(color: Color, selected: Boolean, onClick: () -> Unit) {
+    val outline = MaterialTheme.colorScheme.outlineVariant
+    Box(
+        Modifier
+            .size(36.dp)
+            .clip(CircleShape)
+            .background(color)
+            .border(
+                width = if (selected) 3.dp else 1.dp,
+                color = if (selected) MaterialTheme.colorScheme.onSurface else outline,
+                shape = CircleShape,
+            )
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (selected) {
+            Icon(
+                Icons.Rounded.Check, null,
+                tint = if (color.luminance() > 0.5f) Color.Black else Color.White,
+                modifier = Modifier.size(18.dp),
+            )
         }
     }
 }
@@ -234,6 +283,21 @@ private fun PanelCardSettings(s: SidebarSettings, commit: ((SidebarSettings) -> 
             format = { it.roundToInt().toString() },
             onCommit = { v -> commit { it.copy(columns = v.roundToInt()) } },
         )
+        SettingRow(Icons.Rounded.SortByAlpha, stringResource(R.string.look_fav_order), stringResource(R.string.look_fav_order_desc))
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp)) {
+            val options = listOf(
+                FavoritesSort.ALPHABETICAL to R.string.fav_order_az,
+                FavoritesSort.CUSTOM to R.string.fav_order_custom,
+            )
+            options.forEachIndexed { i, (sort, label) ->
+                SegmentedButton(
+                    selected = s.favoritesSort == sort,
+                    onClick = { commit { it.copy(favoritesSort = sort) } },
+                    shape = SegmentedButtonDefaults.itemShape(i, options.size),
+                ) { Text(stringResource(label)) }
+            }
+        }
+        Spacer(Modifier.height(6.dp))
         SwitchRow(Icons.AutoMirrored.Rounded.Label, stringResource(R.string.look_labels), null, s.showLabels) { v ->
             commit { it.copy(showLabels = v) }
         }

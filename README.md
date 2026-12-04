@@ -28,8 +28,8 @@ O **Sidekicker** é uma sidebar de borda para Android, de código aberto. Uma al
 - **Alça na borda**: deslize para dentro ou toque para abrir; toque e segure e arraste para reposicionar.
 - **Painel com Favoritos e Todos**: grade responsiva, de 3 a 6 colunas, com ou sem nomes.
 - **Busca instantânea** que ignora acentos ("camera" encontra "Câmera"); a tecla *Ir* abre o primeiro resultado.
-- **Favoritos ordenáveis**: toque e segure um app no painel para fixar, ou reordene na aba *Apps*.
-- **Totalmente personalizável**: lado, posição, altura, largura de toque, opacidade e cor da alça.
+- **Favoritos em ordem alfabética**: toque e segure um app no painel para fixar; a lista fica em A–Z automaticamente, ou em ordem manual (setas na aba *Apps*) se preferir.
+- **Totalmente personalizável**: lado, posição, altura, largura de toque e opacidade da alça, 22 cores prontas e um **seletor de cor por espectro** (com código hex).
 - **Tema claro, escuro ou do sistema**, cores dinâmicas (Material You) e layout que se adapta a celulares, tablets e paisagem.
 - **Perfil de trabalho** suportado (apps com o selo de trabalho aparecem normalmente).
 - **Liga sozinho** após reiniciar o aparelho.
@@ -58,7 +58,7 @@ A lista de apps é obtida via `LauncherApps` + `<queries>` (só apps com ícone 
 
 1. Abra o Sidekicker, toque em **Permitir** em *Sobrepor a outros apps* e ative o interruptor.
 2. Deslize a partir da borda direita (padrão) para abrir a sidebar.
-3. Em **Apps**, marque seus favoritos com a ⭐ e ordene com as setas.
+3. Em **Apps**, marque seus favoritos com a ⭐. Eles ficam em ordem alfabética; para ordenar à mão, escolha *Manual* em **Aparência → Ordem dos favoritos** e use as setas.
 4. Em **Aparência**, ajuste a alça e o painel; a prévia mostra o resultado em tempo real.
 
 > O aviso "Sidekicker exibido sobre outros apps" é do próprio Android. Para escondê-lo, toque e segure a notificação e desative essa categoria.
@@ -149,8 +149,8 @@ Criado por **Antônio Rafael**, CEO da A&R Software Development e engenheiro de 
 - **Edge handle**: swipe inward or tap to open; long-press and drag to move it.
 - **Favorites and All tabs**: responsive grid, 3 to 6 columns, with or without labels.
 - **Instant search** that ignores accents; the keyboard *Go* key opens the first match.
-- **Sortable favorites**: long-press an app in the panel to pin it, or reorder in the *Apps* tab.
-- **Fully customizable**: handle side, position, height, touch width, opacity and color.
+- **Alphabetical favorites**: long-press an app in the panel to pin it; the list stays A–Z automatically, or in manual order (arrows in the *Apps* tab) if you prefer.
+- **Fully customizable**: handle side, position, height, touch width and opacity, 22 preset colors and a **spectrum color picker** (with hex input).
 - **Light, dark or system theme**, dynamic colors (Material You) and a layout that adapts to phones, tablets and landscape.
 - **Work profile** support.
 - **Starts automatically** after reboot.
@@ -179,7 +179,7 @@ Apps are listed through `LauncherApps` + `<queries>` (launcher apps only), **wit
 
 1. Open Sidekicker, tap **Allow** on *Display over other apps* and turn the switch on.
 2. Swipe in from the right edge (default) to open the sidebar.
-3. In **Apps**, star your favorites and sort them with the arrows.
+3. In **Apps**, star your favorites. They stay alphabetical; to sort them by hand, pick *Manual* under **Appearance → Favorites order** and use the arrows.
 4. In **Appearance**, tune the handle and panel; the preview updates live.
 
 > The "Sidekicker displayed over other apps" notice comes from Android itself. To hide it, long-press the notification and turn off that category.

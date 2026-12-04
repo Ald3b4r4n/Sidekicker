@@ -21,6 +21,9 @@ enum class Side { LEFT, RIGHT }
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
+/** Como os favoritos aparecem: A–Z (padrão) ou na ordem definida pelo usuário. */
+enum class FavoritesSort { ALPHABETICAL, CUSTOM }
+
 /** Todas as preferências do usuário. Valores padrão = primeira execução. */
 data class SidebarSettings(
     val enabled: Boolean = false,
@@ -41,17 +44,42 @@ data class SidebarSettings(
     val dynamicColor: Boolean = false,
     /** Chaves de [AppEntry.key] na ordem escolhida pelo usuário. */
     val favorites: List<String> = emptyList(),
+    val favoritesSort: FavoritesSort = FavoritesSort.ALPHABETICAL,
 )
 
+/** Cores prontas da alça e do painel (o seletor de espectro permite qualquer outra). */
 val AccentPalette: List<Long> = listOf(
     0xFF7C5CFF, // violeta (marca)
-    0xFF22D3EE, // ciano
-    0xFF10B981, // esmeralda
-    0xFFF59E0B, // âmbar
-    0xFFF43F5E, // rosa
+    0xFF6366F1, // índigo
     0xFF3B82F6, // azul
+    0xFF0EA5E9, // céu
+    0xFF22D3EE, // ciano
+    0xFF14B8A6, // turquesa
+    0xFF10B981, // esmeralda
+    0xFF22C55E, // verde
+    0xFF84CC16, // lima
+    0xFFEAB308, // amarelo
+    0xFFF59E0B, // âmbar
+    0xFFF97316, // laranja
+    0xFFEF4444, // vermelho
+    0xFFF43F5E, // rosa
+    0xFFEC4899, // pink
+    0xFFD946EF, // fúcsia
+    0xFFA855F7, // roxo
+    0xFF8B5E3C, // marrom
+    0xFF64748B, // ardósia
     0xFFE2E8F0, // gelo
+    0xFFFFFFFF, // branco
+    0xFF111827, // grafite
 )
+
+/** Favoritos na ordem de exibição: A–Z (ignorando acentos) ou a ordem manual do usuário. */
+fun SidebarSettings.orderedFavorites(byKey: Map<String, AppEntry>): List<AppEntry> {
+    val list = favorites.mapNotNull { byKey[it] }
+    if (favoritesSort == FavoritesSort.CUSTOM) return list
+    val collator = java.text.Collator.getInstance().apply { strength = java.text.Collator.PRIMARY }
+    return list.sortedWith { a, b -> collator.compare(a.label, b.label) }
+}
 
 private val Context.dataStore by preferencesDataStore(name = "sidekicker_settings")
 
@@ -73,6 +101,7 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         val themeMode = stringPreferencesKey("theme_mode")
         val dynamicColor = booleanPreferencesKey("dynamic_color")
         val favorites = stringPreferencesKey("favorites")
+        val favoritesSort = stringPreferencesKey("favorites_sort")
     }
 
     val settings: StateFlow<SidebarSettings> = context.dataStore.data
@@ -121,6 +150,8 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
                 ?: d.themeMode,
             dynamicColor = p[Keys.dynamicColor] ?: d.dynamicColor,
             favorites = p[Keys.favorites]?.split('\n')?.filter { it.isNotBlank() } ?: d.favorites,
+            favoritesSort = p[Keys.favoritesSort]?.let { runCatching { FavoritesSort.valueOf(it) }.getOrNull() }
+                ?: d.favoritesSort,
         )
     }
 
@@ -140,5 +171,6 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         p[Keys.themeMode] = s.themeMode.name
         p[Keys.dynamicColor] = s.dynamicColor
         p[Keys.favorites] = s.favorites.joinToString("\n")
+        p[Keys.favoritesSort] = s.favoritesSort.name
     }
 }

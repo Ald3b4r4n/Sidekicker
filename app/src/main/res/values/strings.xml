@@ -139,4 +139,13 @@
 
     <string name="how_overlay_notice">“Displayed over other apps” notice</string>
     <string name="how_overlay_notice_desc">That notification comes from Android, not from Sidekicker. To hide it, long-press it and turn off that category.</string>
+
+    <string name="look_custom_color">Custom color</string>
+    <string name="picker_title">Pick a color</string>
+    <string name="picker_hex">Hex</string>
+    <string name="picker_apply">Apply</string>
+    <string name="look_fav_order">Favorites order</string>
+    <string name="look_fav_order_desc">A–Z keeps favorites sorted automatically; Manual lets you reorder them in Apps</string>
+    <string name="fav_order_az">A–Z</string>
+    <string name="fav_order_custom">Manual</string>
 </resources>

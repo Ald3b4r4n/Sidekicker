@@ -3,11 +3,11 @@ package br.com.antoniorafael.sidekicker.ui.components
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -17,10 +17,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import br.com.antoniorafael.sidekicker.R
 import br.com.antoniorafael.sidekicker.data.AppEntry
 import br.com.antoniorafael.sidekicker.sidekicker
 import br.com.antoniorafael.sidekicker.ui.theme.BrandGradient
@@ -56,11 +56,11 @@ fun BrandMark(size: Dp, modifier: Modifier = Modifier) {
             .background(BrandGradient),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            "S",
-            color = androidx.compose.ui.graphics.Color.White,
-            fontWeight = FontWeight.Black,
-            fontSize = (size.value * 0.5f).sp,
+        // Mesmo desenho do ícone adaptativo; o vetor tem 108 de área com o motivo em ~32..76.
+        Image(
+            painterResource(R.drawable.ic_launcher_foreground),
+            contentDescription = null,
+            modifier = Modifier.requiredSize(size * 1.55f),
         )
     }
 }

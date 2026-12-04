@@ -4,6 +4,20 @@ Todas as mudanças relevantes do Sidekicker. Formato baseado em [Keep a Changelo
 
 *All notable changes to Sidekicker. Based on Keep a Changelog; versions follow Semantic Versioning.*
 
+## [1.2.0] - 2026-12-04
+
+### 🇧🇷 Novidades
+- **Mais cores**: a paleta da alça e do painel passou de 6 para 22 cores prontas.
+- **Seletor de cor por espectro**: escolha qualquer cor num quadro de saturação × brilho com barra de matiz, ou digite o código hexadecimal. Fica em Aparência → Cor de destaque, no botão colorido com "+".
+- **Favoritos em ordem alfabética** (A–Z, ignorando acentos), por padrão. Quem preferir pode escolher "Manual" em Aparência → Ordem dos favoritos e reordenar com as setas em Apps.
+- **Novo ícone**: painel lateral com uma grade de apps e a seta de abertura (o anterior lembrava um semáforo).
+
+### 🇺🇸 What's new
+- **More colors**: the handle/panel palette grew from 6 to 22 preset colors.
+- **Spectrum color picker**: pick any color on a saturation × brightness square with a hue bar, or type a hex code. Under Appearance → Accent color, on the colorful "+" button.
+- **Favorites sorted alphabetically** (A–Z, accent-insensitive) by default. Choose "Manual" under Appearance → Favorites order to reorder them with the arrows in Apps.
+- **New icon**: a side panel with an app grid and an opening chevron (the old one looked like a traffic light).
+
 ## [1.1.1] - 2026-12-04
 
 ### 🇧🇷 Melhorias

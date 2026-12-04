@@ -43,6 +43,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.com.antoniorafael.sidekicker.MainViewModel
 import br.com.antoniorafael.sidekicker.R
 import br.com.antoniorafael.sidekicker.data.AppEntry
+import br.com.antoniorafael.sidekicker.data.FavoritesSort
+import br.com.antoniorafael.sidekicker.data.orderedFavorites
 import br.com.antoniorafael.sidekicker.ui.components.AppIcon
 import br.com.antoniorafael.sidekicker.ui.components.ScreenHeader
 import br.com.antoniorafael.sidekicker.ui.components.ScreenList
@@ -58,7 +60,8 @@ fun AppsScreen(vm: MainViewModel, padding: PaddingValues) {
     var query by rememberSaveable { mutableStateOf("") }
 
     val byKey = remember(apps) { apps.associateBy { it.key } }
-    val favorites = remember(apps, settings.favorites) { settings.favorites.mapNotNull { byKey[it] } }
+    val favorites = remember(apps, settings.favorites, settings.favoritesSort) { settings.orderedFavorites(byKey) }
+    val manualOrder = settings.favoritesSort == FavoritesSort.CUSTOM
     val favKeys = remember(settings.favorites) { settings.favorites.toSet() }
     val filtered = remember(apps, query) {
         val q = query.norm()
@@ -99,11 +102,13 @@ fun AppsScreen(vm: MainViewModel, padding: PaddingValues) {
                     app = app,
                     modifier = Modifier.animateItem(),
                     trailing = {
-                        IconButton(onClick = { vm.moveFavorite(app.key, -1) }, enabled = index > 0) {
-                            Icon(Icons.Rounded.KeyboardArrowUp, stringResource(R.string.action_move_up))
-                        }
-                        IconButton(onClick = { vm.moveFavorite(app.key, 1) }, enabled = index < favorites.lastIndex) {
-                            Icon(Icons.Rounded.KeyboardArrowDown, stringResource(R.string.action_move_down))
+                        if (manualOrder) {
+                            IconButton(onClick = { vm.moveFavorite(app.key, -1) }, enabled = index > 0) {
+                                Icon(Icons.Rounded.KeyboardArrowUp, stringResource(R.string.action_move_up))
+                            }
+                            IconButton(onClick = { vm.moveFavorite(app.key, 1) }, enabled = index < favorites.lastIndex) {
+                                Icon(Icons.Rounded.KeyboardArrowDown, stringResource(R.string.action_move_down))
+                            }
                         }
                         IconButton(onClick = { vm.toggleFavorite(app.key) }) {
                             Icon(Icons.Rounded.Close, stringResource(R.string.menu_unfavorite))

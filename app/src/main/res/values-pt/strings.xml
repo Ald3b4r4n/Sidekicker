@@ -130,4 +130,13 @@
 
     <string name="how_overlay_notice">Aviso “exibido sobre outros apps”</string>
     <string name="how_overlay_notice_desc">Essa notificação é do Android, não do Sidekicker. Para escondê-la, toque e segure nela e desative essa categoria.</string>
+
+    <string name="look_custom_color">Cor personalizada</string>
+    <string name="picker_title">Escolher cor</string>
+    <string name="picker_hex">Hex</string>
+    <string name="picker_apply">Aplicar</string>
+    <string name="look_fav_order">Ordem dos favoritos</string>
+    <string name="look_fav_order_desc">A–Z mantém os favoritos em ordem alfabética; Manual permite reordenar em Apps</string>
+    <string name="fav_order_az">A–Z</string>
+    <string name="fav_order_custom">Manual</string>
 </resources>

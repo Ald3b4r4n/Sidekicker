@@ -15,6 +15,22 @@ data class ReleaseNote(
 
 val Changelog: List<ReleaseNote> = listOf(
     ReleaseNote(
+        version = "1.2.0",
+        date = "2026-12-04",
+        pt = listOf(
+            "22 cores prontas para a alça e o painel",
+            "Seletor de cor por espectro, com campo hexadecimal",
+            "Favoritos em ordem alfabética por padrão (ordem manual opcional em Aparência)",
+            "Novo ícone do app",
+        ),
+        en = listOf(
+            "22 preset colors for the handle and panel",
+            "Spectrum color picker with hex input",
+            "Favorites sorted alphabetically by default (manual order optional in Appearance)",
+            "New app icon",
+        ),
+    ),
+    ReleaseNote(
         version = "1.1.1",
         date = "2026-12-04",
         pt = listOf(

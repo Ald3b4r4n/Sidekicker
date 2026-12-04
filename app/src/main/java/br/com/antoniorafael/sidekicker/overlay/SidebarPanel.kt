@@ -84,6 +84,7 @@ import br.com.antoniorafael.sidekicker.R
 import br.com.antoniorafael.sidekicker.data.AppEntry
 import br.com.antoniorafael.sidekicker.data.Side
 import br.com.antoniorafael.sidekicker.data.SidebarSettings
+import br.com.antoniorafael.sidekicker.data.orderedFavorites
 import br.com.antoniorafael.sidekicker.sidekicker
 import br.com.antoniorafael.sidekicker.ui.components.AppIcon
 import br.com.antoniorafael.sidekicker.ui.components.BrandMark
@@ -162,7 +163,7 @@ private fun PanelCard(
     val config = LocalConfiguration.current
 
     val byKey = remember(apps) { apps.associateBy { it.key } }
-    val favorites = remember(apps, settings.favorites) { settings.favorites.mapNotNull { byKey[it] } }
+    val favorites = remember(apps, settings.favorites, settings.favoritesSort) { settings.orderedFavorites(byKey) }
     val favoriteKeys = remember(settings.favorites) { settings.favorites.toSet() }
 
     var query by remember(session) { mutableStateOf("") }
