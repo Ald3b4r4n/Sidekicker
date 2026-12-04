@@ -10,6 +10,8 @@
     <!-- Religar a sidebar após reiniciar o aparelho -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Diálogo direto "executar sempre em segundo plano" (isenção de otimização de bateria) -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Somente para verificar novas versões no GitHub Releases -->
     <uses-permission android:name="android.permission.INTERNET" />
 

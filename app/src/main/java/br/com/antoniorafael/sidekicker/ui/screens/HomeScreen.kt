@@ -1,6 +1,8 @@
 package br.com.antoniorafael.sidekicker.ui.screens
 
 import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -137,9 +139,7 @@ fun HomeScreen(vm: MainViewModel, padding: PaddingValues, onNavigate: (Dest) -> 
                     subtitle = stringResource(R.string.perm_battery_desc),
                     granted = perms.batteryUnrestricted,
                     required = false,
-                    onClick = {
-                        context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-                    },
+                    onClick = { requestBatteryExemption(context) },
                 )
             }
         }
@@ -151,6 +151,24 @@ fun HomeScreen(vm: MainViewModel, padding: PaddingValues, onNavigate: (Dest) -> 
                 SettingRow(Icons.Rounded.PanTool, stringResource(R.string.how_move_handle), stringResource(R.string.how_move_handle_desc))
             }
         }
+    }
+}
+
+/**
+ * Abre o diálogo do sistema "Permitir que o app seja executado sempre em segundo plano?",
+ * que é o que liga isIgnoringBatteryOptimizations. Chaves próprias de fabricantes
+ * (ex.: "Permitir uso em segundo plano" do ColorOS) não alteram esse estado.
+ * Se o diálogo não existir no aparelho, cai na lista de otimização de bateria.
+ */
+@SuppressLint("BatteryLife")
+private fun requestBatteryExemption(context: Context) {
+    val direct = Intent(
+        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+        Uri.parse("package:${context.packageName}"),
+    )
+    val opened = runCatching { context.startActivity(direct) }.isSuccess
+    if (!opened) {
+        runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
     }
 }
 

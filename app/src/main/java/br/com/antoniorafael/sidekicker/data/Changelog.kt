@@ -15,6 +15,18 @@ data class ReleaseNote(
 
 val Changelog: List<ReleaseNote> = listOf(
     ReleaseNote(
+        version = "1.0.1",
+        date = "2026-12-04",
+        pt = listOf(
+            "\"Bateria sem restrições\" agora abre o diálogo do sistema para executar sempre em segundo plano",
+            "Corrige o item que continuava pedindo permissão em aparelhos ColorOS (OPPO, Realme, OnePlus)",
+        ),
+        en = listOf(
+            "\"Unrestricted battery\" now opens the system dialog to always run in the background",
+            "Fixes the item that kept asking for permission on ColorOS devices (OPPO, Realme, OnePlus)",
+        ),
+    ),
+    ReleaseNote(
         version = "1.0.0",
         date = "2026-12-04",
         pt = listOf(

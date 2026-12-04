@@ -47,6 +47,7 @@ Baixe o APK mais recente em **[Releases](https://github.com/Ald3b4r4n/Sidekicker
 | Serviço em primeiro plano (`specialUse`) | Manter a alça disponível enquanto você usa o celular |
 | Notificações | Exibir a notificação do serviço, com atalhos *Abrir* e *Parar* |
 | Iniciar com o sistema | Religar a sidebar após reiniciar |
+| Ignorar otimização de bateria | Pedir, pelo diálogo do sistema, para a sidebar não ser fechada em segundo plano |
 | Internet | **Somente** para consultar a última versão no GitHub |
 
 A lista de apps é obtida via `LauncherApps` + `<queries>` (só apps com ícone no launcher), **sem** `QUERY_ALL_PACKAGES`. Nada sai do aparelho.
@@ -163,6 +164,7 @@ Grab the latest APK from **[Releases](https://github.com/Ald3b4r4n/Sidekicker/re
 | Foreground service (`specialUse`) | Keep the handle available while you use your phone |
 | Notifications | Show the service notification with *Open* and *Stop* actions |
 | Run at startup | Re-enable the sidebar after a reboot |
+| Ignore battery optimizations | Ask, through the system dialog, that the sidebar not be killed in the background |
 | Internet | **Only** to check the latest version on GitHub |
 
 Apps are listed through `LauncherApps` + `<queries>` (launcher apps only), **without** `QUERY_ALL_PACKAGES`. Nothing leaves your device.

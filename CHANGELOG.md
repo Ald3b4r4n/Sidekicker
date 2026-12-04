@@ -4,6 +4,14 @@ Todas as mudanças relevantes do Sidekicker. Formato baseado em [Keep a Changelo
 
 *All notable changes to Sidekicker. Based on Keep a Changelog; versions follow Semantic Versioning.*
 
+## [1.0.1] - 2026-12-04
+
+### 🇧🇷 Correções
+- "Bateria sem restrições" agora abre o diálogo do sistema "Permitir execução sempre em segundo plano", que é o que o app verifica. Em aparelhos como OPPO/Realme/OnePlus (ColorOS), a chave "Permitir uso em segundo plano" do fabricante não ativava esse estado e o item continuava pedindo permissão.
+
+### 🇺🇸 Fixes
+- "Unrestricted battery" now opens the system "Allow app to always run in the background" dialog, which is what the app checks. On devices such as OPPO/Realme/OnePlus (ColorOS), the vendor's "Allow background usage" switch did not set that state, so the item kept asking for permission.
+
 ## [1.0.0] - 2026-12-04
 
 ### 🇧🇷 Novidades
