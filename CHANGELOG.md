@@ -4,6 +4,14 @@ Todas as mudanças relevantes do Sidekicker. Formato baseado em [Keep a Changelo
 
 *All notable changes to Sidekicker. Based on Keep a Changelog; versions follow Semantic Versioning.*
 
+## [1.1.1] - 2026-12-04
+
+### 🇧🇷 Melhorias
+- Vibração curta ao abrir a sidebar pela alça (deslizando ou tocando) e vibração mais forte ao segurar para arrastar a alça. Agora usa o vibrador direto, que funciona mesmo quando o sistema ignora a vibração de toque em janelas sobrepostas (ex.: HyperOS). Pode ser desligada em Aparência → Vibração ao tocar.
+
+### 🇺🇸 Improvements
+- Short vibration when opening the sidebar from the handle (swipe or tap) and a stronger one when long-pressing to drag the handle. It now uses the vibrator directly, which works even when the system ignores touch haptics in overlay windows (e.g. HyperOS). Can be turned off under Appearance → Vibration feedback.
+
 ## [1.1.0] - 2026-12-04
 
 ### 🇧🇷 Novidades

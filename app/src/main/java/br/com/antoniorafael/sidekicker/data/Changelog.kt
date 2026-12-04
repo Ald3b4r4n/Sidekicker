@@ -15,6 +15,20 @@ data class ReleaseNote(
 
 val Changelog: List<ReleaseNote> = listOf(
     ReleaseNote(
+        version = "1.1.1",
+        date = "2026-12-04",
+        pt = listOf(
+            "Vibração curta ao abrir a sidebar pela alça",
+            "Vibração mais forte ao segurar a alça para arrastar",
+            "Funciona mesmo em sistemas que ignoram a vibração de toque em overlays (ex.: HyperOS)",
+        ),
+        en = listOf(
+            "Short vibration when opening the sidebar from the handle",
+            "Stronger vibration when long-pressing the handle to drag it",
+            "Works even on systems that ignore touch haptics in overlays (e.g. HyperOS)",
+        ),
+    ),
+    ReleaseNote(
         version = "1.1.0",
         date = "2026-12-04",
         pt = listOf(

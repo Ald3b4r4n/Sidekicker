@@ -5,7 +5,6 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
-import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
@@ -38,6 +37,7 @@ class EdgeHandleView(
     var openOnTap = true
     var haptics = true
 
+    private val vibration = Haptics(context)
     private val density = resources.displayMetrics.density
     private val slop = ViewConfiguration.get(context).scaledTouchSlop
     private val longPressMs = ViewConfiguration.getLongPressTimeout().toLong()
@@ -56,7 +56,7 @@ class EdgeHandleView(
         if (!consumed && !movedFar) {
             dragging = true
             startY = callbacks.onDragStart()
-            feedback(HapticFeedbackConstants.LONG_PRESS)
+            if (haptics) vibration.heavy()
             invalidate()
         }
     }
@@ -99,7 +99,7 @@ class EdgeHandleView(
                 val inward = if (side == Side.RIGHT) -dx else dx
                 if (!consumed && inward > slop * 1.5f && inward > abs(dy) * 0.6f) {
                     consumed = true
-                    feedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                    if (haptics) vibration.click()
                     callbacks.onOpenRequested()
                 }
             }
@@ -110,7 +110,7 @@ class EdgeHandleView(
                     dragging = false
                     callbacks.onDragEnd()
                 } else if (e.actionMasked == MotionEvent.ACTION_UP && !consumed && !movedFar && openOnTap) {
-                    feedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                    if (haptics) vibration.click()
                     performClick()
                     callbacks.onOpenRequested()
                 }
@@ -123,9 +123,5 @@ class EdgeHandleView(
     override fun performClick(): Boolean {
         super.performClick()
         return true
-    }
-
-    private fun feedback(type: Int) {
-        if (haptics) performHapticFeedback(type)
     }
 }
