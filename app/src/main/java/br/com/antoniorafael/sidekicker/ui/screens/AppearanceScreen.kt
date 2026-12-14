@@ -37,6 +37,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Brightness6
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ColorLens
+import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.Height
 import androidx.compose.material.icons.automirrored.rounded.Label
 import androidx.compose.material.icons.rounded.Opacity
@@ -335,6 +336,14 @@ private fun PanelCardSettings(s: SidebarSettings, commit: ((SidebarSettings) -> 
         }
         SwitchRow(Icons.Rounded.ScreenRotation, stringResource(R.string.look_hide_landscape), null, s.hideInLandscape) { v ->
             commit { it.copy(hideInLandscape = v) }
+        }
+        SwitchRow(
+            Icons.Rounded.Fullscreen,
+            stringResource(R.string.look_hide_fullscreen),
+            stringResource(R.string.look_hide_fullscreen_hint),
+            s.hideInFullscreen,
+        ) { v ->
+            commit { it.copy(hideInFullscreen = v) }
         }
     }
 }

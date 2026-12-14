@@ -31,6 +31,7 @@ O **Sidekicker** é uma sidebar de borda para Android, de código aberto. Uma al
 - **Favoritos em ordem alfabética**: toque e segure um app no painel para fixar; a lista fica em A–Z automaticamente, ou em ordem manual (setas na aba *Apps*) se preferir.
 - **Totalmente personalizável**: lado, posição, altura, largura de toque e opacidade da alça, 22 cores prontas e um **seletor de cor por espectro** (com código hex).
 - **Tema claro, escuro ou do sistema**, cores dinâmicas (Material You) e layout que se adapta a celulares, tablets e paisagem.
+- **Some em tela cheia**: a alça desaparece em jogos e vídeos e volta sozinha (opcional).
 - **Perfil de trabalho** suportado (apps com o selo de trabalho aparecem normalmente).
 - **Liga sozinho** após reiniciar o aparelho.
 - **Sistema de versões**: a tela *Sobre* mostra o histórico de versões.
@@ -152,6 +153,7 @@ Criado por **Antônio Rafael**, CEO da A&R Software Development e engenheiro de 
 - **Alphabetical favorites**: long-press an app in the panel to pin it; the list stays A–Z automatically, or in manual order (arrows in the *Apps* tab) if you prefer.
 - **Fully customizable**: handle side, position, height, touch width and opacity, 22 preset colors and a **spectrum color picker** (with hex input).
 - **Light, dark or system theme**, dynamic colors (Material You) and a layout that adapts to phones, tablets and landscape.
+- **Hides in full screen**: the handle disappears in games and videos and comes back on its own (optional).
 - **Work profile** support.
 - **Starts automatically** after reboot.
 - **Versioning built in**: the *About* screen shows the version history.

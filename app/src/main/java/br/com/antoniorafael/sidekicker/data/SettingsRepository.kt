@@ -48,6 +48,8 @@ data class SidebarSettings(
     val haptics: Boolean = true,
     val vibrationStrength: VibrationStrength = VibrationStrength.MEDIUM,
     val hideInLandscape: Boolean = false,
+    /** Oculta a alça enquanto o app em uso esconde a barra de status (jogos, vídeos). */
+    val hideInFullscreen: Boolean = true,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColor: Boolean = false,
     /** Chaves de [AppEntry.key] na ordem escolhida pelo usuário. */
@@ -107,6 +109,7 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         val haptics = booleanPreferencesKey("haptics")
         val vibrationStrength = stringPreferencesKey("vibration_strength")
         val hideInLandscape = booleanPreferencesKey("hide_in_landscape")
+        val hideInFullscreen = booleanPreferencesKey("hide_in_fullscreen")
         val themeMode = stringPreferencesKey("theme_mode")
         val dynamicColor = booleanPreferencesKey("dynamic_color")
         val favorites = stringPreferencesKey("favorites")
@@ -157,6 +160,7 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
             vibrationStrength = p[Keys.vibrationStrength]?.let { runCatching { VibrationStrength.valueOf(it) }.getOrNull() }
                 ?: d.vibrationStrength,
             hideInLandscape = p[Keys.hideInLandscape] ?: d.hideInLandscape,
+            hideInFullscreen = p[Keys.hideInFullscreen] ?: d.hideInFullscreen,
             themeMode = p[Keys.themeMode]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() }
                 ?: d.themeMode,
             dynamicColor = p[Keys.dynamicColor] ?: d.dynamicColor,
@@ -180,6 +184,7 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         p[Keys.haptics] = s.haptics
         p[Keys.vibrationStrength] = s.vibrationStrength.name
         p[Keys.hideInLandscape] = s.hideInLandscape
+        p[Keys.hideInFullscreen] = s.hideInFullscreen
         p[Keys.themeMode] = s.themeMode.name
         p[Keys.dynamicColor] = s.dynamicColor
         p[Keys.favorites] = s.favorites.joinToString("\n")

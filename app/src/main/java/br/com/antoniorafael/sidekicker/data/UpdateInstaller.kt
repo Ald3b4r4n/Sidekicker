@@ -9,9 +9,7 @@ import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import br.com.antoniorafael.sidekicker.BuildConfig
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.InputStream
@@ -20,8 +18,8 @@ import java.net.URL
 import java.security.MessageDigest
 
 /**
- * Atualização pelo próprio app: baixa o APK da release do GitHub, confere o SHA-256 publicado,
- * o pacote, a versão e a assinatura, e abre o instalador do Android.
+ * Atualização pelo próprio app: confere o APK da release (SHA-256 publicado, pacote, versão e
+ * assinatura) e abre o instalador do Android. O download fica com [UpdateDownloads].
  *
  * O Android sempre pede a confirmação do usuário; instalação silenciosa não existe
  * para apps fora da Play Store.
@@ -31,8 +29,6 @@ class UpdateInstaller(private val context: Context) {
     class UpdateException(val reason: Reason, cause: Throwable? = null) : Exception(reason.name, cause)
 
     enum class Reason { NETWORK, CHECKSUM, WRONG_PACKAGE, NOT_NEWER, SIGNATURE, NO_APK }
-
-    private val dir get() = File(context.cacheDir, "updates").apply { mkdirs() }
 
     /** Permissão "Instalar apps desconhecidos" concedida ao Sidekicker? */
     fun canInstall(): Boolean =
@@ -49,76 +45,28 @@ class UpdateInstaller(private val context: Context) {
         }
     }
 
-    /** Remove APKs de atualizações antigas (ou já instaladas). */
+    /** Remove APKs de atualizações antigas que ficaram no cache (até a 1.2.2 o download ia para lá). */
     fun cleanup() {
-        runCatching { dir.listFiles()?.forEach { it.delete() } }
+        runCatching { File(context.cacheDir, "updates").listFiles()?.forEach { it.delete() } }
     }
 
     /**
-     * Baixa e valida o APK. [onProgress] recebe 0..1 (ou null quando o tamanho é desconhecido).
-     * Reaproveita um download anterior íntegro da mesma versão.
+     * Confere o APK baixado: tamanho, SHA-256 publicado na release (quando houver), pacote,
+     * versão e assinatura. Apaga o arquivo se ele não servir.
      */
-    suspend fun download(release: ReleaseInfo, onProgress: (Float?) -> Unit): File = withContext(Dispatchers.IO) {
-        val apkUrl = release.apkUrl ?: throw UpdateException(Reason.NO_APK)
-        val target = File(dir, "Sidekicker-v${release.version}.apk")
-        val expectedSha = release.sha256Url?.let { url ->
+    suspend fun verify(apk: File, sha256Url: String?) = withContext(Dispatchers.IO) {
+        if (!apk.isFile || apk.length() == 0L || apk.length() > MAX_BYTES) {
+            apk.delete()
+            throw UpdateException(Reason.NETWORK)
+        }
+        val expectedSha = sha256Url?.let { url ->
             runCatching { parseSha256(open(url).use { it.readBytes().toString(Charsets.UTF_8) }) }.getOrNull()
         }
-
-        if (target.exists() && expectedSha != null && sha256Hex(target) == expectedSha) {
-            onProgress(1f)
-        } else {
-            dir.listFiles()?.forEach { if (it != target) it.delete() }
-            val part = File(target.path + ".part")
-            try {
-                val conn = connect(apkUrl)
-                try {
-                    val total = conn.contentLengthLong.takeIf { it > 0 } ?: release.apkSize.takeIf { it > 0 }
-                    if ((total ?: 0) > MAX_BYTES) throw UpdateException(Reason.NETWORK)
-                    conn.inputStream.use { input ->
-                        part.outputStream().use { out ->
-                            val buf = ByteArray(64 * 1024)
-                            var done = 0L
-                            var lastReport = 0L
-                            while (true) {
-                                ensureActive()
-                                val n = input.read(buf)
-                                if (n < 0) break
-                                out.write(buf, 0, n)
-                                done += n
-                                if (done > MAX_BYTES) throw UpdateException(Reason.NETWORK)
-                                if (done - lastReport > 64 * 1024) {
-                                    lastReport = done
-                                    onProgress(total?.let { (done.toFloat() / it).coerceIn(0f, 1f) })
-                                }
-                            }
-                        }
-                    }
-                } finally {
-                    conn.disconnect()
-                }
-            } catch (e: UpdateException) {
-                part.delete()
-                throw e
-            } catch (t: Throwable) {
-                part.delete()
-                if (t is CancellationException) throw t
-                throw UpdateException(Reason.NETWORK, t)
-            }
-            if (expectedSha != null && sha256Hex(part) != expectedSha) {
-                part.delete()
-                throw UpdateException(Reason.CHECKSUM)
-            }
-            target.delete()
-            if (!part.renameTo(target)) {
-                part.copyTo(target, overwrite = true)
-                part.delete()
-            }
-            onProgress(1f)
+        if (expectedSha != null && sha256Hex(apk) != expectedSha) {
+            apk.delete()
+            throw UpdateException(Reason.CHECKSUM)
         }
-
-        verifyPackage(target)
-        target
+        verifyPackage(apk)
     }
 
     /** Confere se o APK é do Sidekicker, mais novo que o instalado e assinado com a mesma chave. */

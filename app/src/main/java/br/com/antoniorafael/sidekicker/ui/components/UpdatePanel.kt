@@ -25,10 +25,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,64 +39,47 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.com.antoniorafael.sidekicker.R
 import br.com.antoniorafael.sidekicker.data.ReleaseInfo
+import br.com.antoniorafael.sidekicker.data.UpdateDownloads
 import br.com.antoniorafael.sidekicker.data.UpdateInstaller
 import br.com.antoniorafael.sidekicker.sidekicker
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
-import java.io.File
 import java.util.Locale
 
-private sealed interface DlState {
-    data object Idle : DlState
-    data class Downloading(val progress: Float?) : DlState
-    data class NeedPermission(val apk: File) : DlState
-    data class Ready(val apk: File) : DlState
-    data class Failed(val reason: UpdateInstaller.Reason) : DlState
-}
-
-/** Baixa, confere e instala a nova versão sem sair do app. */
+/** Baixa, confere e instala a nova versão sem sair do app. O download continua fora desta tela. */
 @Composable
 fun UpdatePanel(release: ReleaseInfo, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val uri = LocalUriHandler.current
     val installer = remember(context) { context.sidekicker.updateInstaller }
-    val scope = rememberCoroutineScope()
-    var state by remember(release.version) { mutableStateOf<DlState>(DlState.Idle) }
-    var job by remember { mutableStateOf<Job?>(null) }
-
-    fun installOrAsk(apk: File) {
-        if (installer.canInstall()) {
-            state = DlState.Ready(apk)
-            runCatching { installer.install(apk) }
-        } else {
-            state = DlState.NeedPermission(apk)
+    val downloads = remember(context) { context.sidekicker.updateDownloads }
+    val current by downloads.state.collectAsStateWithLifecycle()
+    // Estado de outra versão (ex.: download antigo) não vale para esta release.
+    val state = current.takeIf {
+        when (it) {
+            UpdateDownloads.State.Idle -> true
+            is UpdateDownloads.State.Downloading -> it.version == release.version
+            is UpdateDownloads.State.Verifying -> it.version == release.version
+            is UpdateDownloads.State.Ready -> it.version == release.version
+            is UpdateDownloads.State.Failed -> it.version == release.version
         }
-    }
+    } ?: UpdateDownloads.State.Idle
+    var canInstall by remember { mutableStateOf(installer.canInstall()) }
 
-    fun start() {
-        job?.cancel()
-        state = DlState.Downloading(null)
-        job = scope.launch {
-            try {
-                val apk = installer.download(release) { p -> state = DlState.Downloading(p) }
-                installOrAsk(apk)
-            } catch (e: UpdateInstaller.UpdateException) {
-                state = DlState.Failed(e.reason)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Throwable) {
-                state = DlState.Failed(UpdateInstaller.Reason.NETWORK)
-            }
-        }
-    }
-
-    // Voltou das configurações com a permissão concedida: segue direto para a instalação.
-    LifecycleResumeEffect(state) {
-        (state as? DlState.NeedPermission)?.let { if (installer.canInstall()) installOrAsk(it.apk) }
+    // Volta das configurações (ou do segundo plano): confere a permissão de novo.
+    LifecycleResumeEffect(Unit) {
+        canInstall = installer.canInstall()
         onPauseOrDispose { }
+    }
+
+    // Download concluído e conferido: abre o instalador uma vez.
+    LaunchedEffect(state, canInstall) {
+        val ready = state as? UpdateDownloads.State.Ready ?: return@LaunchedEffect
+        if (canInstall && downloads.autoInstalled != ready.version) {
+            downloads.autoInstalled = ready.version
+            runCatching { installer.install(ready.apk) }
+        }
     }
 
     val colors = MaterialTheme.colorScheme
@@ -130,26 +113,35 @@ fun UpdatePanel(release: ReleaseInfo, modifier: Modifier = Modifier) {
             }
 
             when (val s = state) {
-                DlState.Idle -> PrimaryButton(
+                UpdateDownloads.State.Idle -> PrimaryButton(
                     stringResource(R.string.update_install), Icons.Rounded.Download,
-                    enabled = release.apkUrl != null, onClick = ::start,
+                    enabled = release.apkUrl != null, onClick = { downloads.start(release) },
                 )
-                is DlState.Downloading -> {
+                is UpdateDownloads.State.Downloading, is UpdateDownloads.State.Verifying -> {
+                    val progress = (s as? UpdateDownloads.State.Downloading)?.progress
                     Text(
-                        s.progress?.let { stringResource(R.string.update_downloading, (it * 100).toInt()) }
-                            ?: stringResource(R.string.update_downloading_unknown),
+                        when {
+                            s is UpdateDownloads.State.Verifying -> stringResource(R.string.update_verifying)
+                            progress != null -> stringResource(R.string.update_downloading, (progress * 100).toInt())
+                            else -> stringResource(R.string.update_downloading_unknown)
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    if (s.progress != null) {
-                        LinearProgressIndicator(progress = { s.progress }, modifier = Modifier.fillMaxWidth())
+                    if (progress != null) {
+                        LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
                     } else {
                         LinearProgressIndicator(Modifier.fillMaxWidth())
                     }
-                    TextButton(onClick = { job?.cancel(); state = DlState.Idle }) {
-                        Text(stringResource(R.string.update_cancel))
+                    if (s is UpdateDownloads.State.Downloading) {
+                        Text(
+                            stringResource(R.string.update_background_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onPrimaryContainer.copy(alpha = 0.75f),
+                        )
+                        TextButton(onClick = downloads::cancel) { Text(stringResource(R.string.update_cancel)) }
                     }
                 }
-                is DlState.NeedPermission -> {
+                is UpdateDownloads.State.Ready -> if (!canInstall) {
                     Row(verticalAlignment = Alignment.Top) {
                         Icon(Icons.Rounded.Security, null, Modifier.size(20.dp), tint = colors.primary)
                         Spacer(Modifier.width(10.dp))
@@ -159,8 +151,7 @@ fun UpdatePanel(release: ReleaseInfo, modifier: Modifier = Modifier) {
                         stringResource(R.string.update_permission_button), Icons.Rounded.InstallMobile,
                         onClick = installer::openInstallPermission,
                     )
-                }
-                is DlState.Ready -> {
+                } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.Verified, null, Modifier.size(18.dp), tint = Color(0xFF10B981))
                         Spacer(Modifier.width(8.dp))
@@ -172,7 +163,7 @@ fun UpdatePanel(release: ReleaseInfo, modifier: Modifier = Modifier) {
                         onClick = { runCatching { installer.install(s.apk) } },
                     )
                 }
-                is DlState.Failed -> {
+                is UpdateDownloads.State.Failed -> {
                     Text(
                         stringResource(
                             when (s.reason) {
@@ -186,7 +177,7 @@ fun UpdatePanel(release: ReleaseInfo, modifier: Modifier = Modifier) {
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.error,
                     )
-                    PrimaryButton(stringResource(R.string.update_retry), Icons.Rounded.Refresh, onClick = ::start)
+                    PrimaryButton(stringResource(R.string.update_retry), Icons.Rounded.Refresh, onClick = { downloads.start(release) })
                 }
             }
             TextButton(onClick = { uri.openUri(release.pageUrl) }) {

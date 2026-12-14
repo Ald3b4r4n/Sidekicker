@@ -15,6 +15,20 @@ data class ReleaseNote(
 
 val Changelog: List<ReleaseNote> = listOf(
     ReleaseNote(
+        version = "1.3.0",
+        date = "2026-12-14",
+        pt = listOf(
+            "A alça some quando um jogo, vídeo ou outro app está em tela cheia (opcional em Aparência)",
+            "O download de atualizações continua em segundo plano, com progresso na barra de notificações",
+            "Nova seção do desenvolvedor na tela Sobre",
+        ),
+        en = listOf(
+            "The handle hides while a game, video or other app is in full screen (optional under Appearance)",
+            "Update downloads keep going in the background, with progress in the notification bar",
+            "New developer section on the About screen",
+        ),
+    ),
+    ReleaseNote(
         version = "1.2.2",
         date = "2026-12-04",
         pt = listOf("Novo ícone \"Quick Panel\": celular com o painel lateral deslizando por cima"),

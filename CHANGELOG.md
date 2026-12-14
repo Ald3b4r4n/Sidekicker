@@ -4,6 +4,18 @@ Todas as mudanças relevantes do Sidekicker. Formato baseado em [Keep a Changelo
 
 *All notable changes to Sidekicker. Based on Keep a Changelog; versions follow Semantic Versioning.*
 
+## [1.3.0] - 2026-12-14
+
+### 🇧🇷 Novidades
+- **A alça some em tela cheia.** Quando um jogo, vídeo ou outro app esconde a barra de status, a alça desaparece e deixa de receber toques; ao sair da tela cheia, ela volta sozinha. Já vem ligado e pode ser desligado em Aparência → Ocultar em tela cheia. Não exige nenhuma permissão nova.
+- **Atualização que não para no meio.** O download da nova versão agora é feito pelo Android, com progresso na barra de notificações: você pode trocar de tela ou de app. Se o Sidekicker for fechado, ele retoma o acompanhamento ao abrir.
+- **Nova seção do desenvolvedor** na tela *Sobre*, com foto, áreas de atuação e links para site, empresa, GitHub e LinkedIn.
+
+### 🇺🇸 What's new
+- **The handle hides in full screen.** When a game, video or other app hides the status bar, the handle disappears and stops receiving touches; it comes back on its own when you leave full screen. On by default, and can be turned off under Appearance → Hide in full screen. No new permission required.
+- **Updates that don't stop halfway.** New versions are now downloaded by Android itself, with progress in the notification bar, so you can switch screens or apps. If Sidekicker is closed, it picks the download back up when reopened.
+- **New developer section** on the *About* screen, with photo, areas of work and links to website, company, GitHub and LinkedIn.
+
 ## [1.2.2] - 2026-12-04
 
 ### 🇧🇷 Melhorias

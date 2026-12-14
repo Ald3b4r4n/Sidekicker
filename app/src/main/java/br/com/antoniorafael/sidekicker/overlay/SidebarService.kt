@@ -17,6 +17,7 @@ import android.provider.Settings
 import android.util.Log
 import android.view.Gravity
 import android.view.View
+import android.view.WindowInsets
 import android.view.WindowManager
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.runtime.mutableStateOf
@@ -31,8 +32,10 @@ import br.com.antoniorafael.sidekicker.data.AppEntry
 import br.com.antoniorafael.sidekicker.data.Side
 import br.com.antoniorafael.sidekicker.data.SidebarSettings
 import br.com.antoniorafael.sidekicker.sidekicker
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -47,6 +50,8 @@ class SidebarService : Service() {
         private const val TAG = "SidebarService"
         private const val CHANNEL_ID = "sidebar"
         private const val NOTIFICATION_ID = 4210
+        /** Espera antes de mostrar a alça de novo ao sair da tela cheia (evita piscar). */
+        private const val FULLSCREEN_EXIT_DELAY_MS = 300L
         const val ACTION_OPEN = "br.com.antoniorafael.sidekicker.OPEN"
         const val ACTION_STOP = "br.com.antoniorafael.sidekicker.STOP"
 
@@ -77,6 +82,11 @@ class SidebarService : Service() {
 
     private var handle: EdgeHandleView? = null
     private val handleParams = WindowManager.LayoutParams()
+
+    /** Último estado informado pelo sistema; [fullscreen] é o estado já aplicado à alça. */
+    private var statusBarHidden = false
+    private var fullscreen = false
+    private var fullscreenExitJob: Job? = null
 
     private var panelRoot: PanelRootView? = null
     private var panelAttached = false
@@ -206,13 +216,53 @@ class SidebarService : Service() {
         }
     }
 
+    /**
+     * Tela cheia = o app em uso escondeu a barra de status. O sistema repassa essa visibilidade a
+     * todas as janelas visíveis, inclusive a da alça, então não é preciso permissão extra.
+     */
+    private fun observeFullscreen(view: View) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            view.setOnApplyWindowInsetsListener { _, insets ->
+                onStatusBarHiddenChanged(!insets.isVisible(WindowInsets.Type.statusBars()))
+                insets
+            }
+        } else {
+            @Suppress("DEPRECATION")
+            view.setOnSystemUiVisibilityChangeListener { visibility ->
+                onStatusBarHiddenChanged(visibility and View.SYSTEM_UI_FLAG_FULLSCREEN != 0)
+            }
+        }
+    }
+
+    private fun onStatusBarHiddenChanged(hidden: Boolean) {
+        if (hidden == statusBarHidden) return
+        statusBarHidden = hidden
+        // Com o painel aberto o foco é nosso e a barra pode reaparecer: reavalia ao fechar.
+        if (!panelAttached) applyFullscreen()
+    }
+
+    /** Oculta na hora; para mostrar de novo, espera o estado da barra estabilizar. */
+    private fun applyFullscreen() {
+        fullscreenExitJob?.cancel()
+        if (statusBarHidden == fullscreen) return
+        fullscreenExitJob = scope.launch {
+            if (!statusBarHidden) delay(FULLSCREEN_EXIT_DELAY_MS)
+            if (panelAttached) return@launch
+            fullscreen = statusBarHidden
+            syncHandle()
+        }
+    }
+
     private fun syncHandle() {
         if (!Settings.canDrawOverlays(this)) {
             stopSelf()
             return
         }
         val s = settings
-        val view = handle ?: EdgeHandleView(this, handleCallbacks).also { handle = it }
+        val view = handle ?: EdgeHandleView(this, handleCallbacks).also {
+            handle = it
+            observeFullscreen(it)
+        }
         view.side = s.side
         view.color = s.accent.toInt()
         view.opacity = s.handleOpacity
@@ -222,7 +272,9 @@ class SidebarService : Service() {
         view.contentDescription = getString(R.string.handle_description)
 
         val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        val hidden = (s.hideInLandscape && landscape) || panelAttached
+        val hidden = (s.hideInLandscape && landscape) ||
+            (s.hideInFullscreen && fullscreen) ||
+            panelAttached
         // A janela da alça NUNCA sai de VISIBLE: só fica transparente e sem toque.
         // O Android publica o aviso "<app> exibido sobre outros apps" sempre que o app passa de
         // "nenhuma janela de overlay visível" para "alguma visível"; esconder a alça com GONE
@@ -345,6 +397,7 @@ class SidebarService : Service() {
         // Primeiro a alça volta a aparecer, depois o painel sai: sempre há uma janela visível.
         syncHandle()
         if (wasAttached) runCatching { wm.removeViewImmediate(root) }
+        applyFullscreen()
     }
 
     private fun launch(entry: AppEntry) {

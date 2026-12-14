@@ -2,10 +2,12 @@ package br.com.antoniorafael.sidekicker.ui.screens
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,13 +19,18 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Business
 import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.NewReleases
+import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.Work
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -35,10 +42,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.com.antoniorafael.sidekicker.BuildConfig
@@ -54,8 +65,11 @@ import br.com.antoniorafael.sidekicker.ui.components.SectionCard
 import br.com.antoniorafael.sidekicker.ui.components.SettingRow
 import br.com.antoniorafael.sidekicker.ui.components.UpdatePanel
 import br.com.antoniorafael.sidekicker.ui.screen
-import br.com.antoniorafael.sidekicker.ui.theme.BrandGradient
 
+private const val DEV_GITHUB = "https://github.com/Ald3b4r4n"
+private const val DEV_LINKEDIN = "https://www.linkedin.com/in/antonio-rafael-souza-cruz-de-noronha-249539111/"
+private val Gold = Color(0xFFF5C76B)
+private val DevGradient = Brush.verticalGradient(listOf(Color(0xFF5B3FD6), Color(0xFF0E3A6E)))
 private const val DEV_SITE = "https://www.antoniorafael.com.br/"
 private const val COMPANY_SITE = "https://www.arsoftwaredevelopment.com.br/"
 
@@ -88,7 +102,7 @@ fun AboutScreen(vm: MainViewModel, padding: PaddingValues) {
                         stringResource(R.string.about_description),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        textAlign = TextAlign.Center,
                     )
                     Spacer(Modifier.height(16.dp))
                     UpdateBlock(update, onCheck = vm::checkForUpdates, open = open)
@@ -96,51 +110,7 @@ fun AboutScreen(vm: MainViewModel, padding: PaddingValues) {
             }
         }
 
-        // Desenvolvedor
-        item {
-            SectionCard(title = stringResource(R.string.about_developer)) {
-                Row(
-                    Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
-                        Modifier.size(56.dp).clip(CircleShape).background(BrandGradient),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text("AR", color = Color.White, fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleLarge)
-                    }
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("Antônio Rafael", style = MaterialTheme.typography.titleLarge)
-                        Text(
-                            stringResource(R.string.about_dev_role),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                }
-                Text(
-                    stringResource(R.string.about_dev_bio),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
-                )
-                SettingRow(
-                    Icons.Rounded.Language, stringResource(R.string.about_dev_site), "antoniorafael.com.br",
-                    onClick = { open(DEV_SITE) },
-                )
-                SettingRow(
-                    Icons.Rounded.Business, "AR Software Development", "arsoftwaredevelopment.com.br",
-                    onClick = { open(COMPANY_SITE) },
-                )
-                Text(
-                    stringResource(R.string.about_company_bio),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 74.dp, end = 20.dp, bottom = 6.dp),
-                )
-            }
-        }
+        item { DeveloperCard(open) }
 
         // Projeto
         item {
@@ -200,7 +170,7 @@ fun AboutScreen(vm: MainViewModel, padding: PaddingValues) {
                 stringResource(R.string.about_footer),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
             )
         }
@@ -232,6 +202,104 @@ private fun UpdateBlock(update: UpdateUi, onCheck: () -> Unit, open: (String) ->
                     OutlinedButton(onClick = onCheck) { Text(stringResource(R.string.about_check_again)) }
                 }
             }
+        }
+    }
+}
+
+/** Seção do desenvolvedor, no mesmo formato do Vortex e do InstaTheft. */
+@Composable
+private fun DeveloperCard(open: (String) -> Unit) {
+    SectionCard(title = stringResource(R.string.about_developer)) {
+        Column(
+            Modifier
+                .padding(horizontal = 14.dp, vertical = 8.dp)
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(18.dp))
+                .background(DevGradient)
+                .padding(horizontal = 20.dp, vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Image(
+                painterResource(R.drawable.about_photo),
+                contentDescription = "Antônio Rafael",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.size(112.dp).clip(CircleShape).border(3.dp, Gold, CircleShape),
+            )
+            Spacer(Modifier.height(14.dp))
+            Text("Antônio Rafael", style = MaterialTheme.typography.headlineSmall, color = Color.White)
+            Text(
+                stringResource(R.string.about_dev_role),
+                style = MaterialTheme.typography.titleMedium,
+                color = Gold,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                stringResource(R.string.about_dev_company_role),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.85f),
+                textAlign = TextAlign.Center,
+            )
+        }
+        Text(
+            stringResource(R.string.about_dev_bio),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
+        )
+        Text(
+            stringResource(R.string.about_dev_bio_personal),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
+        )
+        StackRow(
+            Icons.Rounded.PhoneAndroid, "Android", stringResource(R.string.about_dev_android),
+            listOf("Kotlin", "Jetpack Compose", "Flutter", "Dart", "Room"),
+        )
+        StackRow(
+            Icons.Rounded.Computer, "Desktop", stringResource(R.string.about_dev_desktop),
+            listOf("C++", "C#", "Python", "Kotlin", "Compose Multiplatform", "CMake"),
+        )
+        HorizontalDivider(Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+        LinkRow(Icons.Rounded.Language, stringResource(R.string.about_dev_site), "antoniorafael.com.br") { open(DEV_SITE) }
+        LinkRow(Icons.Rounded.Business, "A&R Software Development", "arsoftwaredevelopment.com.br") { open(COMPANY_SITE) }
+        LinkRow(Icons.Rounded.Code, "GitHub", "github.com/Ald3b4r4n") { open(DEV_GITHUB) }
+        LinkRow(Icons.Rounded.Work, "LinkedIn", "Antônio Rafael Souza Cruz de Noronha") { open(DEV_LINKEDIN) }
+        Button(
+            onClick = { open(COMPANY_SITE) },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+        ) { Text(stringResource(R.string.about_dev_hire)) }
+    }
+}
+
+@Composable
+private fun LinkRow(icon: ImageVector, title: String, host: String, onClick: () -> Unit) {
+    SettingRow(icon, title, host, onClick = onClick) {
+        Icon(
+            Icons.AutoMirrored.Rounded.OpenInNew, null,
+            Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun StackRow(icon: ImageVector, title: String, lead: String, tech: List<String>) {
+    SettingRow(icon, title, lead)
+    FlowRow(
+        Modifier.padding(start = 74.dp, end = 20.dp, bottom = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        tech.forEach {
+            Text(
+                it,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer)
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+            )
         }
     }
 }
