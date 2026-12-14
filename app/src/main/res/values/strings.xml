@@ -169,5 +169,6 @@
     <string name="exit_resources">Excessive resource usage</string>
     <string name="exit_user">Closed by the user</string>
     <string name="exit_permission">Permission change</string>
+    <string name="exit_update">App update</string>
     <string name="exit_other">Other reason</string>
 </resources>

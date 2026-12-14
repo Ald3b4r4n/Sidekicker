@@ -99,6 +99,9 @@ class AppRepository(private val context: Context, private val scope: CoroutineSc
 
     fun cachedIcon(key: String, sizePx: Int): ImageBitmap? = icons.get("$key@$sizePx")
 
+    /** Solta os ícones da memória; eles são recarregados quando voltarem a ser exibidos. */
+    fun releaseIcons() = icons.evictAll()
+
     suspend fun icon(entry: AppEntry, sizePx: Int): ImageBitmap? = withContext(Dispatchers.IO) {
         val cacheKey = "${entry.key}@$sizePx"
         icons.get(cacheKey)?.let { return@withContext it }

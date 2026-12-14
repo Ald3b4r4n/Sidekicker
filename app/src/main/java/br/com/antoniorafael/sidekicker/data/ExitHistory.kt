@@ -13,14 +13,24 @@ data class AppExit(val timestamp: Long, @param:StringRes val reason: Int, val de
 /** Últimos encerramentos registrados pelo sistema (Android 11+). Fica só no aparelho. */
 object ExitHistory {
 
-    fun recent(context: Context, max: Int = 3): List<AppExit> {
+    fun recent(context: Context, max: Int = 10): List<AppExit> {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return emptyList()
         return runCatching {
             context.getSystemService(ActivityManager::class.java)
                 .getHistoricalProcessExitReasons(null, 0, max)
-                .map { AppExit(it.timestamp, label(it.reason), it.description?.trim()?.takeIf(String::isNotEmpty)) }
+                .map {
+                    val detail = it.description?.trim()?.takeIf(String::isNotEmpty)
+                    // O texto técnico da instalação não acrescenta nada ao motivo.
+                    if (isUpdate(it.reason, detail)) AppExit(it.timestamp, R.string.exit_update, null)
+                    else AppExit(it.timestamp, label(it.reason), detail)
+                }
         }.getOrDefault(emptyList())
     }
+
+    /** O Android 14+ tem um motivo próprio; alguns aparelhos só indicam a instalação na descrição. */
+    private fun isUpdate(reason: Int, detail: String?): Boolean =
+        reason == ApplicationExitInfo.REASON_PACKAGE_UPDATED ||
+            detail?.contains("installPackage", ignoreCase = true) == true
 
     @StringRes
     private fun label(reason: Int): Int = when (reason) {

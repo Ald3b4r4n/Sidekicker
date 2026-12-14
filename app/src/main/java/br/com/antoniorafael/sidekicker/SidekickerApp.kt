@@ -27,6 +27,13 @@ class SidekickerApp : Application() {
         updateInstaller.cleanup()
         updateDownloads.restore()
     }
+
+    /** O sistema está com pouca memória ou a tela do app saiu de vista: devolve o que dá para recarregar. */
+    @Suppress("DEPRECATION") // os níveis RUNNING_* ainda chegam até o Android 13
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_RUNNING_LOW) apps.releaseIcons()
+    }
 }
 
 val Context.sidekicker: SidekickerApp get() = applicationContext as SidekickerApp

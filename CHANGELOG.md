@@ -4,6 +4,16 @@ Todas as mudanças relevantes do Sidekicker. Formato baseado em [Keep a Changelo
 
 *All notable changes to Sidekicker. Based on Keep a Changelog; versions follow Semantic Versioning.*
 
+## [1.3.2] - 2026-12-14
+
+### 🇧🇷 Melhorias
+- **Menos memória em segundo plano.** Os ícones dos apps saem da memória 30 segundos depois que o painel fecha, ou antes, se o Android pedir. Isso pode diminuir a chance de o sistema encerrar o Sidekicker quando falta memória.
+- **Últimos encerramentos mais claros.** Atualizações aparecem como "Atualização do app", e a lista mostra até 10 itens em vez de 3.
+
+### 🇺🇸 Improvements
+- **Less memory in the background.** App icons leave memory 30 seconds after the panel closes, or sooner if Android asks. This may lower the chance of the system closing Sidekicker when memory runs out.
+- **Clearer recent shutdowns.** Updates are listed as "App update", and the list shows up to 10 entries instead of 3.
+
 ## [1.3.1] - 2026-12-14
 
 ### 🇧🇷 Correções

@@ -52,6 +52,8 @@ class SidebarService : Service() {
         private const val NOTIFICATION_ID = 4210
         /** Espera antes de mostrar a alça de novo ao sair da tela cheia (evita piscar). */
         private const val FULLSCREEN_EXIT_DELAY_MS = 300L
+        /** Mantém os ícones por um tempo após fechar o painel, para reabrir na hora. */
+        private const val ICON_RELEASE_DELAY_MS = 30_000L
         const val ACTION_OPEN = "br.com.antoniorafael.sidekicker.OPEN"
         const val ACTION_STOP = "br.com.antoniorafael.sidekicker.STOP"
 
@@ -90,6 +92,7 @@ class SidebarService : Service() {
 
     private var panelRoot: PanelRootView? = null
     private var panelAttached = false
+    private var iconReleaseJob: Job? = null
     private val panelState = MutableTransitionState(false)
     private val panelSession = mutableStateOf(0)
 
@@ -143,6 +146,7 @@ class SidebarService : Service() {
         handle = null
         owner.destroy()
         scope.cancel()
+        sidekicker.apps.releaseIcons()
         super.onDestroy()
     }
 
@@ -350,6 +354,7 @@ class SidebarService : Service() {
 
     private fun openPanel() {
         if (!Settings.canDrawOverlays(this)) return
+        iconReleaseJob?.cancel()
         val root = panelRoot ?: buildPanel().also { panelRoot = it }
         if (!panelAttached) {
             val params = WindowManager.LayoutParams(
@@ -400,6 +405,15 @@ class SidebarService : Service() {
         syncHandle()
         if (wasAttached) runCatching { wm.removeViewImmediate(root) }
         applyFullscreen()
+        scheduleIconRelease()
+    }
+
+    private fun scheduleIconRelease() {
+        iconReleaseJob?.cancel()
+        iconReleaseJob = scope.launch {
+            delay(ICON_RELEASE_DELAY_MS)
+            if (!panelAttached) sidekicker.apps.releaseIcons()
+        }
     }
 
     private fun launch(entry: AppEntry) {

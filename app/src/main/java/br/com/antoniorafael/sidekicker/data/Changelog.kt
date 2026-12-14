@@ -15,6 +15,18 @@ data class ReleaseNote(
 
 val Changelog: List<ReleaseNote> = listOf(
     ReleaseNote(
+        version = "1.3.2",
+        date = "2026-12-14",
+        pt = listOf(
+            "Menos memória em segundo plano: os ícones são liberados depois que o painel fecha",
+            "Últimos encerramentos: atualizações identificadas e até 10 itens na lista",
+        ),
+        en = listOf(
+            "Less memory in the background: icons are released after the panel closes",
+            "Recent shutdowns: updates are identified, and up to 10 entries are listed",
+        ),
+    ),
+    ReleaseNote(
         version = "1.3.1",
         date = "2026-12-14",
         pt = listOf(
