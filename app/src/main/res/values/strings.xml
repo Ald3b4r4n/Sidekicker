@@ -160,4 +160,14 @@
     <string name="vibration_light">Light</string>
     <string name="vibration_medium">Medium</string>
     <string name="vibration_strong">Strong</string>
+    <string name="about_exits">Recent shutdowns</string>
+    <string name="about_exits_desc">Reasons reported by Android. They stay on your phone.</string>
+    <string name="exit_crash">App error</string>
+    <string name="exit_anr">The app stopped responding</string>
+    <string name="exit_low_memory">Phone low on memory</string>
+    <string name="exit_signaled">Closed by the system</string>
+    <string name="exit_resources">Excessive resource usage</string>
+    <string name="exit_user">Closed by the user</string>
+    <string name="exit_permission">Permission change</string>
+    <string name="exit_other">Other reason</string>
 </resources>

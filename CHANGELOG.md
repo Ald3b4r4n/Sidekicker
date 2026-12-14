@@ -4,6 +4,20 @@ Todas as mudanças relevantes do Sidekicker. Formato baseado em [Keep a Changelo
 
 *All notable changes to Sidekicker. Based on Keep a Changelog; versions follow Semantic Versioning.*
 
+## [1.3.1] - 2026-12-14
+
+### 🇧🇷 Correções
+- **A sidebar não voltava depois de ser encerrada pelo sistema.** Quando o Android fechava o Sidekicker em segundo plano e o religava, o app lia as configurações antes de elas carregarem, entendia que a sidebar estava desligada e se encerrava. Agora ele espera as configurações reais.
+
+### 🇧🇷 Novidades
+- **Últimos encerramentos** na tela *Sobre* (Android 11 ou superior): mostra quando e por que o Android fechou o app. A informação fica só no celular.
+
+### 🇺🇸 Fixes
+- **The sidebar didn't come back after being closed by the system.** When Android closed Sidekicker in the background and restarted it, the app read its settings before they had loaded, assumed the sidebar was off and shut itself down. It now waits for the real settings.
+
+### 🇺🇸 What's new
+- **Recent shutdowns** on the *About* screen (Android 11 or later): shows when and why Android closed the app. This stays on your phone.
+
 ## [1.3.0] - 2026-12-14
 
 ### 🇧🇷 Novidades

@@ -151,4 +151,14 @@
     <string name="vibration_light">Leve</string>
     <string name="vibration_medium">Média</string>
     <string name="vibration_strong">Forte</string>
+    <string name="about_exits">Últimos encerramentos</string>
+    <string name="about_exits_desc">Motivos informados pelo Android. Ficam só no seu celular.</string>
+    <string name="exit_crash">Erro no app</string>
+    <string name="exit_anr">O app parou de responder</string>
+    <string name="exit_low_memory">Pouca memória no celular</string>
+    <string name="exit_signaled">Encerrado pelo sistema</string>
+    <string name="exit_resources">Uso excessivo de recursos</string>
+    <string name="exit_user">Encerrado pelo usuário</string>
+    <string name="exit_permission">Mudança de permissão</string>
+    <string name="exit_other">Outro motivo</string>
 </resources>

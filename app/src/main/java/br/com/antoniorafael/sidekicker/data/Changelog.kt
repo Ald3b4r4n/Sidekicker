@@ -15,6 +15,18 @@ data class ReleaseNote(
 
 val Changelog: List<ReleaseNote> = listOf(
     ReleaseNote(
+        version = "1.3.1",
+        date = "2026-12-14",
+        pt = listOf(
+            "Corrigido: a sidebar não voltava depois de ser encerrada pelo sistema",
+            "Últimos encerramentos do app, com o motivo, na tela Sobre (Android 11+)",
+        ),
+        en = listOf(
+            "Fixed: the sidebar didn't come back after being closed by the system",
+            "Recent app shutdowns, with the reason, on the About screen (Android 11+)",
+        ),
+    ),
+    ReleaseNote(
         version = "1.3.0",
         date = "2026-12-14",
         pt = listOf(

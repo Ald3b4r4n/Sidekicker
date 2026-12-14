@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
@@ -116,9 +117,15 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         val favoritesSort = stringPreferencesKey("favorites_sort")
     }
 
-    val settings: StateFlow<SidebarSettings> = context.dataStore.data
+    /**
+     * Só emite valores já lidos do disco. Use este fluxo para decidir ligar/desligar a sidebar:
+     * [settings] começa com os padrões (enabled = false) até o DataStore carregar.
+     */
+    val persisted: Flow<SidebarSettings> = context.dataStore.data
         .catch { emit(emptyPreferences()) }
         .map(::read)
+
+    val settings: StateFlow<SidebarSettings> = persisted
         .stateIn(scope, SharingStarted.Eagerly, SidebarSettings())
 
     suspend fun update(transform: (SidebarSettings) -> SidebarSettings) {

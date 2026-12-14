@@ -106,7 +106,9 @@ class SidebarService : Service() {
         settings = repo.settings.value
         settingsState.value = settings
         scope.launch {
-            repo.settings.collect { s ->
+            // Ao ser religado pelo sistema, o processo é novo e repo.settings ainda tem os padrões
+            // (enabled = false); reagir a eles desligaria a sidebar sozinha.
+            repo.persisted.collect { s ->
                 settings = s
                 settingsState.value = s
                 if (!s.enabled) {

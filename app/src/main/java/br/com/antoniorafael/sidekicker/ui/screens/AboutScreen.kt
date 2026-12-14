@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Work
@@ -39,6 +40,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,7 +58,9 @@ import br.com.antoniorafael.sidekicker.BuildConfig
 import br.com.antoniorafael.sidekicker.MainViewModel
 import br.com.antoniorafael.sidekicker.R
 import br.com.antoniorafael.sidekicker.UpdateUi
+import br.com.antoniorafael.sidekicker.data.AppExit
 import br.com.antoniorafael.sidekicker.data.Changelog
+import br.com.antoniorafael.sidekicker.data.ExitHistory
 import br.com.antoniorafael.sidekicker.data.UpdateChecker
 import br.com.antoniorafael.sidekicker.data.UpdateResult
 import br.com.antoniorafael.sidekicker.ui.components.BrandMark
@@ -65,6 +69,8 @@ import br.com.antoniorafael.sidekicker.ui.components.SectionCard
 import br.com.antoniorafael.sidekicker.ui.components.SettingRow
 import br.com.antoniorafael.sidekicker.ui.components.UpdatePanel
 import br.com.antoniorafael.sidekicker.ui.screen
+import java.text.DateFormat
+import java.util.Date
 
 private const val DEV_GITHUB = "https://github.com/Ald3b4r4n"
 private const val DEV_LINKEDIN = "https://www.linkedin.com/in/antonio-rafael-souza-cruz-de-noronha-249539111/"
@@ -77,6 +83,7 @@ private const val COMPANY_SITE = "https://www.arsoftwaredevelopment.com.br/"
 fun AboutScreen(vm: MainViewModel, padding: PaddingValues) {
     val context = LocalContext.current
     val update by vm.update.collectAsStateWithLifecycle()
+    val exits = remember(context) { ExitHistory.recent(context) }
     val open: (String) -> Unit = { url ->
         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
     }
@@ -126,6 +133,8 @@ fun AboutScreen(vm: MainViewModel, padding: PaddingValues) {
                 SettingRow(Icons.Rounded.Shield, stringResource(R.string.about_privacy), stringResource(R.string.about_privacy_desc))
             }
         }
+
+        if (exits.isNotEmpty()) item { ExitsCard(exits) }
 
         // Histórico de versões
         item {
@@ -269,6 +278,27 @@ private fun DeveloperCard(open: (String) -> Unit) {
             onClick = { open(COMPANY_SITE) },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
         ) { Text(stringResource(R.string.about_dev_hire)) }
+    }
+}
+
+/** Por que o Android encerrou o app: ajuda a saber se foi falha, memória ou economia de bateria. */
+@Composable
+private fun ExitsCard(exits: List<AppExit>) {
+    SectionCard(title = stringResource(R.string.about_exits)) {
+        Text(
+            stringResource(R.string.about_exits_desc),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+        )
+        exits.forEach { exit ->
+            val date = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(exit.timestamp))
+            SettingRow(
+                Icons.Rounded.PowerSettingsNew,
+                stringResource(exit.reason),
+                listOfNotNull(date, exit.detail).joinToString(" · "),
+            )
+        }
     }
 }
 

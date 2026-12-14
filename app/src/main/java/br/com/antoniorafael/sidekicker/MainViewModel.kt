@@ -16,6 +16,7 @@ import br.com.antoniorafael.sidekicker.data.UpdateResult
 import br.com.antoniorafael.sidekicker.overlay.SidebarService
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 data class PermissionState(
@@ -58,9 +59,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             batteryUnrestricted = pm.isIgnoringBatteryOptimizations(ctx.packageName),
         )
         // Garante que o serviço acompanhe a preferência (ex.: após conceder a permissão).
-        val s = settings.value
-        if (s.enabled && _permissions.value.overlay && !SidebarService.running.value) {
-            SidebarService.start(ctx)
+        viewModelScope.launch {
+            val enabled = sk.settings.persisted.first().enabled
+            if (enabled && _permissions.value.overlay && !SidebarService.running.value) {
+                SidebarService.start(ctx)
+            }
         }
     }
 

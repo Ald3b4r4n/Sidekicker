@@ -18,11 +18,8 @@ class BootReceiver : BroadcastReceiver() {
         val pending = goAsync()
         app.appScope.launch {
             try {
-                // O DataStore pode ainda estar carregando: espera até 5 s por "enabled = true".
-                val enabled = withTimeoutOrNull(5000) {
-                    app.settings.settings.first { it.enabled }
-                } != null
-                if (enabled) SidebarService.start(app)
+                val enabled = withTimeoutOrNull(5000) { app.settings.persisted.first().enabled }
+                if (enabled == true) SidebarService.start(app)
             } finally {
                 pending.finish()
             }
