@@ -4,6 +4,16 @@ Todas as mudanças relevantes do Sidekicker. Formato baseado em [Keep a Changelo
 
 *All notable changes to Sidekicker. Based on Keep a Changelog; versions follow Semantic Versioning.*
 
+## [1.3.4] - 2026-12-14
+
+### 🇧🇷 Correções
+- **A alça podia não voltar depois da tela cheia.** Em alguns celulares, o sistema não avisava que o jogo ou vídeo tinha saído da tela cheia, e a alça continuava escondida. Agora o app confere a cada 2 segundos enquanto ela está oculta, e abrir o Sidekicker também a traz de volta.
+- O arquivo de *Enviar log* tem menos linhas repetidas do sistema e cobre um período maior.
+
+### 🇺🇸 Fixes
+- **The handle might not come back after full screen.** On some phones the system didn't report that a game or video had left full screen, so the handle stayed hidden. The app now checks every 2 seconds while it is hidden, and opening Sidekicker also brings it back.
+- The *Send log* file has fewer repeated system lines and covers a longer period.
+
 ## [1.3.3] - 2026-12-14
 
 ### 🇧🇷 Correções

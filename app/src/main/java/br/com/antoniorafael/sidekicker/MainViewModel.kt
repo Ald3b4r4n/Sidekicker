@@ -58,6 +58,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             notifications = notif,
             batteryUnrestricted = pm.isIgnoringBatteryOptimizations(ctx.packageName),
         )
+        SidebarService.onAppResumed()
         // Garante que o serviço acompanhe a preferência (ex.: após conceder a permissão).
         viewModelScope.launch {
             val enabled = sk.settings.persisted.first().enabled

@@ -48,7 +48,10 @@ object CrashLog {
 /** Relatório em texto para o usuário enviar. Só sai do aparelho se ele compartilhar. */
 object DiagnosticReport {
     private const val MAX_TRACE_CHARS = 30_000
-    private const val LOGCAT_LINES = "600"
+    private const val LOGCAT_LINES = "5000"
+    private const val MAX_LOGCAT_LINES = 1_500
+    /** Avisos repetidos do HyperOS que escondem as linhas úteis. */
+    private val NOISE = listOf("InsetsSource: Has no", "MiResource: invalid", "getMiuiFreeformStackInfo", "MIUIInput")
 
     suspend fun shareIntent(context: Context): Intent = withContext(Dispatchers.IO) {
         val dir = File(context.cacheDir, "logs").apply { mkdirs() }
@@ -129,7 +132,9 @@ object DiagnosticReport {
             .redirectErrorStream(true)
             .start()
         return try {
-            process.inputStream.bufferedReader().use { it.readText() }
+            process.inputStream.bufferedReader().useLines { lines ->
+                lines.filter { line -> NOISE.none { it in line } }.toList().takeLast(MAX_LOGCAT_LINES).joinToString("\n")
+            }
         } finally {
             process.destroy()
         }

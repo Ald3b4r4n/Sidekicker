@@ -15,6 +15,18 @@ data class ReleaseNote(
 
 val Changelog: List<ReleaseNote> = listOf(
     ReleaseNote(
+        version = "1.3.4",
+        date = "2026-12-14",
+        pt = listOf(
+            "Corrigido: a alça podia continuar escondida depois de sair da tela cheia",
+            "Log mais limpo e com um período maior",
+        ),
+        en = listOf(
+            "Fixed: the handle could stay hidden after leaving full screen",
+            "Cleaner log covering a longer period",
+        ),
+    ),
+    ReleaseNote(
         version = "1.3.3",
         date = "2026-12-14",
         pt = listOf(

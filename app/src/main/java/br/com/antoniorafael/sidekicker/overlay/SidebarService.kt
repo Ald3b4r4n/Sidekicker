@@ -13,6 +13,7 @@ import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
 import android.view.Gravity
@@ -37,6 +38,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -61,6 +63,8 @@ class SidebarService : Service() {
         private const val PERMISSION_RETRIES = 5
         private const val PERMISSION_RETRY_MS = 3_000L
         private const val RESTART_DELAY_MS = 2_000L
+        /** Intervalo da conferência enquanto a alça está oculta pela tela cheia. */
+        private const val FULLSCREEN_CHECK_MS = 2_000L
         const val ACTION_OPEN = "br.com.antoniorafael.sidekicker.OPEN"
         const val ACTION_STOP = "br.com.antoniorafael.sidekicker.STOP"
 
@@ -79,6 +83,13 @@ class SidebarService : Service() {
             } catch (e: Exception) {
                 Log.w(TAG, "Não foi possível iniciar o serviço", e)
             }
+        }
+
+        private val appResumed = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+        /** A tela do próprio Sidekicker abriu: ela mostra a barra de status, então não há tela cheia. */
+        fun onAppResumed() {
+            appResumed.tryEmit(Unit)
         }
 
         fun stop(context: Context) {
@@ -101,6 +112,9 @@ class SidebarService : Service() {
     private var statusBarHidden = false
     private var fullscreen = false
     private var fullscreenExitJob: Job? = null
+    private var fullscreenWatchJob: Job? = null
+    /** O WindowManager já informou a barra oculta neste aparelho, então a resposta dele é confiável. */
+    private var metricsTrusted = false
 
     private var panelRoot: PanelRootView? = null
     private var panelAttached = false
@@ -119,6 +133,13 @@ class SidebarService : Service() {
         goForeground()
         owner.create()
         _running.value = true
+
+        scope.launch {
+            appResumed.collect {
+                if (statusBarHidden) Log.i(TAG, "Tela cheia encerrada: o Sidekicker foi aberto")
+                onStatusBarHiddenChanged(false)
+            }
+        }
 
         val repo = sidekicker.settings
         settings = repo.settings.value
@@ -272,13 +293,65 @@ class SidebarService : Service() {
     private fun observeFullscreen(view: View) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             view.setOnApplyWindowInsetsListener { _, insets ->
-                onStatusBarHiddenChanged(!insets.isVisible(WindowInsets.Type.statusBars()))
+                onHandleInsets(hidden = !insets.isVisible(WindowInsets.Type.statusBars()))
                 insets
             }
         } else {
             @Suppress("DEPRECATION")
             view.setOnSystemUiVisibilityChangeListener { visibility ->
                 onStatusBarHiddenChanged(visibility and View.SYSTEM_UI_FLAG_FULLSCREEN != 0)
+            }
+        }
+    }
+
+    /**
+     * A janela da alça pode ficar com um estado antigo da barra de status. Se o WindowManager, já
+     * confirmado como confiável, disser que a barra está visível, confere de novo antes de ocultar.
+     */
+    private fun onHandleInsets(hidden: Boolean) {
+        if (hidden && !statusBarHidden && metricsTrusted && statusBarHiddenNow() == false) {
+            scope.launch {
+                delay(FULLSCREEN_EXIT_DELAY_MS)
+                if (statusBarHiddenNow() == true) onStatusBarHiddenChanged(true)
+            }
+            return
+        }
+        onStatusBarHiddenChanged(hidden)
+    }
+
+    /** Consulta o estado atual no sistema, sem depender do que a janela da alça recebeu. */
+    private fun statusBarHiddenNow(): Boolean? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+        return runCatching {
+            !wm.currentWindowMetrics.windowInsets.isVisible(WindowInsets.Type.statusBars())
+        }.getOrNull()
+    }
+
+    /**
+     * Com a alça oculta, o HyperOS pode não avisar que a tela cheia acabou e ela sumia de vez.
+     * Enquanto estiver oculta, confere o estado real e força a janela a pedir um novo.
+     */
+    private fun watchFullscreen() {
+        if (fullscreenWatchJob?.isActive == true) return
+        val power = getSystemService(PowerManager::class.java)
+        fullscreenWatchJob = scope.launch {
+            while (fullscreen) {
+                delay(FULLSCREEN_CHECK_MS)
+                if (!fullscreen) break
+                if (panelAttached || !power.isInteractive) continue
+                val hiddenNow = statusBarHiddenNow()
+                if (hiddenNow == true) {
+                    metricsTrusted = true
+                } else if (hiddenNow == false && metricsTrusted) {
+                    Log.i(TAG, "Tela cheia encerrada: informado pelo WindowManager")
+                    onStatusBarHiddenChanged(false)
+                    continue
+                }
+                // Um novo layout faz o sistema devolver o estado atual das barras para a janela.
+                handle?.takeIf { it.parent != null }?.let { view ->
+                    runCatching { wm.updateViewLayout(view, handleParams) }
+                    view.requestApplyInsets()
+                }
             }
         }
     }
@@ -298,6 +371,8 @@ class SidebarService : Service() {
             if (!statusBarHidden) delay(FULLSCREEN_EXIT_DELAY_MS)
             if (panelAttached) return@launch
             fullscreen = statusBarHidden
+            Log.i(TAG, "fullscreen=$fullscreen wm=${statusBarHiddenNow()} confiável=$metricsTrusted")
+            if (fullscreen) watchFullscreen()
             if (settings.hideInFullscreen) {
                 sidekicker.sidebarLog.add(
                     if (fullscreen) SidebarEvent.HIDDEN_FULLSCREEN else SidebarEvent.SHOWN_FULLSCREEN,
