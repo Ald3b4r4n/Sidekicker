@@ -22,6 +22,7 @@ object ExitHistory {
                     val detail = it.description?.trim()?.takeIf(String::isNotEmpty)
                     // O texto técnico da instalação não acrescenta nada ao motivo.
                     if (isUpdate(it.reason, detail)) AppExit(it.timestamp, R.string.exit_update, null)
+                    else if (detail?.contains("mem_pressure") == true) AppExit(it.timestamp, R.string.exit_low_memory, detail)
                     else AppExit(it.timestamp, label(it.reason), detail)
                 }
         }.getOrDefault(emptyList())

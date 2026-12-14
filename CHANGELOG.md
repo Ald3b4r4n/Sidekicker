@@ -4,6 +4,26 @@ Todas as mudanças relevantes do Sidekicker. Formato baseado em [Keep a Changelo
 
 *All notable changes to Sidekicker. Based on Keep a Changelog; versions follow Semantic Versioning.*
 
+## [1.3.3] - 2026-12-14
+
+### 🇧🇷 Correções
+- **A sidebar não se desliga mais por uma falha momentânea.** Se a permissão de sobreposição parecer negada, o app confirma por 15 segundos antes de parar. Se o Android parar só o serviço da sidebar, o app tenta religá-lo.
+- **A alça volta mesmo se o painel travar ao fechar.**
+- Desligar a sidebar pela notificação agora sempre fica salvo.
+
+### 🇧🇷 Novidades
+- **Enviar log** na tela *Sobre*: gera um arquivo com os erros completos do app, os encerramentos e a atividade da sidebar. Nada é enviado sozinho; o arquivo só sai do celular se você compartilhar.
+- **Atividade da sidebar** na tela *Sobre*: registra quando ela ligou, parou ou se escondeu em tela cheia, inclusive quando o app continua aberto e o Android não registra nenhum encerramento.
+
+### 🇺🇸 Fixes
+- **The sidebar no longer turns itself off over a momentary glitch.** If the overlay permission looks denied, the app keeps checking for 15 seconds before stopping. If Android stops only the sidebar service, the app tries to restart it.
+- **The handle comes back even if the panel gets stuck while closing.**
+- Turning the sidebar off from the notification is now always saved.
+
+### 🇺🇸 What's new
+- **Send log** on the *About* screen: creates a file with full app errors, shutdowns and sidebar activity. Nothing is sent automatically; the file only leaves your phone if you share it.
+- **Sidebar activity** on the *About* screen: records when it started, stopped or hid in full screen, even when the app stays alive and Android reports no shutdown.
+
 ## [1.3.2] - 2026-12-14
 
 ### 🇧🇷 Melhorias

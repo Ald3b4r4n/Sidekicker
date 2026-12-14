@@ -15,6 +15,22 @@ data class ReleaseNote(
 
 val Changelog: List<ReleaseNote> = listOf(
     ReleaseNote(
+        version = "1.3.3",
+        date = "2026-12-14",
+        pt = listOf(
+            "Enviar log na tela Sobre: erros e encerramentos em um arquivo para compartilhar",
+            "A sidebar não se desliga mais por falhas momentâneas e tenta se religar se o Android a parar",
+            "A alça volta mesmo se o painel travar ao fechar",
+            "Atividade da sidebar na tela Sobre: quando ligou, parou ou se escondeu, e por quê",
+        ),
+        en = listOf(
+            "Send log on the About screen: errors and shutdowns in a file you can share",
+            "The sidebar no longer turns off over momentary glitches and tries to restart if Android stops it",
+            "The handle comes back even if the panel gets stuck while closing",
+            "Sidebar activity on the About screen: when it started, stopped or hid, and why",
+        ),
+    ),
+    ReleaseNote(
         version = "1.3.2",
         date = "2026-12-14",
         pt = listOf(

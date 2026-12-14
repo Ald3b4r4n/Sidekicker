@@ -30,6 +30,7 @@ import br.com.antoniorafael.sidekicker.MainActivity
 import br.com.antoniorafael.sidekicker.R
 import br.com.antoniorafael.sidekicker.data.AppEntry
 import br.com.antoniorafael.sidekicker.data.Side
+import br.com.antoniorafael.sidekicker.data.SidebarEvent
 import br.com.antoniorafael.sidekicker.data.SidebarSettings
 import br.com.antoniorafael.sidekicker.sidekicker
 import kotlinx.coroutines.Job
@@ -38,6 +39,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
@@ -54,8 +56,17 @@ class SidebarService : Service() {
         private const val FULLSCREEN_EXIT_DELAY_MS = 300L
         /** Mantém os ícones por um tempo após fechar o painel, para reabrir na hora. */
         private const val ICON_RELEASE_DELAY_MS = 30_000L
+        /** Se a animação de saída não terminar, o painel é retirado à força (senão a alça não volta). */
+        private const val PANEL_CLOSE_TIMEOUT_MS = 1_500L
+        private const val PERMISSION_RETRIES = 5
+        private const val PERMISSION_RETRY_MS = 3_000L
+        private const val RESTART_DELAY_MS = 2_000L
         const val ACTION_OPEN = "br.com.antoniorafael.sidekicker.OPEN"
         const val ACTION_STOP = "br.com.antoniorafael.sidekicker.STOP"
+
+        /** Motivo de uma parada pedida pelo próprio app; nulo = o sistema parou o serviço. */
+        @Volatile
+        private var stopEvent: SidebarEvent? = null
 
         private val _running = MutableStateFlow(false)
         val running: StateFlow<Boolean> = _running
@@ -71,6 +82,7 @@ class SidebarService : Service() {
         }
 
         fun stop(context: Context) {
+            stopEvent = SidebarEvent.STOPPED_BY_USER
             context.stopService(Intent(context, SidebarService::class.java))
         }
     }
@@ -93,6 +105,8 @@ class SidebarService : Service() {
     private var panelRoot: PanelRootView? = null
     private var panelAttached = false
     private var iconReleaseJob: Job? = null
+    private var panelCloseJob: Job? = null
+    private var permissionJob: Job? = null
     private val panelState = MutableTransitionState(false)
     private val panelSession = mutableStateOf(0)
 
@@ -101,6 +115,7 @@ class SidebarService : Service() {
     override fun onCreate() {
         super.onCreate()
         wm = getSystemService(WindowManager::class.java)
+        stopEvent = null
         goForeground()
         owner.create()
         _running.value = true
@@ -115,7 +130,7 @@ class SidebarService : Service() {
                 settings = s
                 settingsState.value = s
                 if (!s.enabled) {
-                    stopSelf()
+                    finish(SidebarEvent.STOPPED_BY_USER)
                 } else {
                     syncHandle()
                 }
@@ -124,10 +139,16 @@ class SidebarService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent == null) {
+            sidekicker.sidebarLog.add(SidebarEvent.RESTARTED_BY_SYSTEM)
+        } else if (startId == 1) {
+            sidekicker.sidebarLog.add(SidebarEvent.STARTED)
+        }
         when (intent?.action) {
             ACTION_STOP -> {
-                sidekicker.settings.updateAsync(scope) { it.copy(enabled = false) }
-                stopSelf()
+                // Escopo do app: o do serviço é cancelado no onDestroy e a gravação se perderia.
+                sidekicker.settings.updateAsync(sidekicker.appScope) { it.copy(enabled = false) }
+                finish(SidebarEvent.STOPPED_BY_USER)
             }
             ACTION_OPEN -> openPanel()
         }
@@ -139,8 +160,30 @@ class SidebarService : Service() {
         syncHandle()
     }
 
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        sidekicker.sidebarLog.add(SidebarEvent.REMOVED_FROM_RECENTS)
+        super.onTaskRemoved(rootIntent)
+    }
+
+    private fun finish(event: SidebarEvent) {
+        stopEvent = event
+        stopSelf()
+    }
+
+    /** O serviço foi parado sem pedido do usuário: religa se a sidebar continua ativada. */
+    private fun restartIfEnabled() {
+        val app = sidekicker
+        app.appScope.launch {
+            delay(RESTART_DELAY_MS)
+            if (!running.value && app.settings.persisted.first().enabled) start(app)
+        }
+    }
+
     override fun onDestroy() {
         _running.value = false
+        val requested = stopEvent
+        sidekicker.sidebarLog.add(requested ?: SidebarEvent.STOPPED_BY_SYSTEM)
+        if (requested == null) restartIfEnabled()
         removePanel()
         handle?.let { runCatching { wm.removeView(it) } }
         handle = null
@@ -255,13 +298,38 @@ class SidebarService : Service() {
             if (!statusBarHidden) delay(FULLSCREEN_EXIT_DELAY_MS)
             if (panelAttached) return@launch
             fullscreen = statusBarHidden
+            if (settings.hideInFullscreen) {
+                sidekicker.sidebarLog.add(
+                    if (fullscreen) SidebarEvent.HIDDEN_FULLSCREEN else SidebarEvent.SHOWN_FULLSCREEN,
+                )
+            }
             syncHandle()
+        }
+    }
+
+    /**
+     * A permissão pode ser negada só por um instante (o sistema consulta outro processo).
+     * Parar na primeira negativa desligaria a sidebar sem motivo, então confirma antes.
+     */
+    private fun recheckPermission() {
+        if (permissionJob?.isActive == true) return
+        sidekicker.sidebarLog.add(SidebarEvent.PERMISSION_MISSING)
+        permissionJob = scope.launch {
+            repeat(PERMISSION_RETRIES) {
+                delay(PERMISSION_RETRY_MS)
+                if (Settings.canDrawOverlays(this@SidebarService)) {
+                    permissionJob = null
+                    syncHandle()
+                    return@launch
+                }
+            }
+            finish(SidebarEvent.STOPPED_NO_PERMISSION)
         }
     }
 
     private fun syncHandle() {
         if (!Settings.canDrawOverlays(this)) {
-            stopSelf()
+            recheckPermission()
             return
         }
         val s = settings
@@ -308,10 +376,12 @@ class SidebarService : Service() {
             title = "Sidekicker handle"
         }
         try {
-            if (view.isAttachedToWindow) wm.updateViewLayout(view, handleParams)
+            // isAttachedToWindow só vira true no primeiro quadro; parent já existe logo após o addView.
+            if (view.parent != null) wm.updateViewLayout(view, handleParams)
             else wm.addView(view, handleParams)
         } catch (e: Exception) {
             Log.e(TAG, "Falha ao posicionar a alça", e)
+            sidekicker.sidebarLog.add(SidebarEvent.WINDOW_ERROR)
         }
     }
 
@@ -355,6 +425,7 @@ class SidebarService : Service() {
     private fun openPanel() {
         if (!Settings.canDrawOverlays(this)) return
         iconReleaseJob?.cancel()
+        panelCloseJob?.cancel()
         val root = panelRoot ?: buildPanel().also { panelRoot = it }
         if (!panelAttached) {
             val params = WindowManager.LayoutParams(
@@ -392,7 +463,16 @@ class SidebarService : Service() {
     }
 
     private fun closePanel() {
-        if (panelAttached) panelState.targetState = false
+        if (!panelAttached) return
+        panelState.targetState = false
+        panelCloseJob?.cancel()
+        panelCloseJob = scope.launch {
+            delay(PANEL_CLOSE_TIMEOUT_MS)
+            if (panelAttached && !panelState.targetState) {
+                sidekicker.sidebarLog.add(SidebarEvent.PANEL_STUCK)
+                removePanel()
+            }
+        }
     }
 
     /** Chamado quando a animação de saída termina. */

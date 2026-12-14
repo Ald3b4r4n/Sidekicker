@@ -2,6 +2,7 @@ package br.com.antoniorafael.sidekicker.ui.screens
 
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -20,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Business
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Computer
@@ -41,6 +43,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,15 +63,19 @@ import br.com.antoniorafael.sidekicker.R
 import br.com.antoniorafael.sidekicker.UpdateUi
 import br.com.antoniorafael.sidekicker.data.AppExit
 import br.com.antoniorafael.sidekicker.data.Changelog
+import br.com.antoniorafael.sidekicker.data.DiagnosticReport
 import br.com.antoniorafael.sidekicker.data.ExitHistory
+import br.com.antoniorafael.sidekicker.data.SidebarLogEntry
 import br.com.antoniorafael.sidekicker.data.UpdateChecker
 import br.com.antoniorafael.sidekicker.data.UpdateResult
+import br.com.antoniorafael.sidekicker.sidekicker
 import br.com.antoniorafael.sidekicker.ui.components.BrandMark
 import br.com.antoniorafael.sidekicker.ui.components.ScreenList
 import br.com.antoniorafael.sidekicker.ui.components.SectionCard
 import br.com.antoniorafael.sidekicker.ui.components.SettingRow
 import br.com.antoniorafael.sidekicker.ui.components.UpdatePanel
 import br.com.antoniorafael.sidekicker.ui.screen
+import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date
 
@@ -84,6 +91,8 @@ fun AboutScreen(vm: MainViewModel, padding: PaddingValues) {
     val context = LocalContext.current
     val update by vm.update.collectAsStateWithLifecycle()
     val exits = remember(context) { ExitHistory.recent(context) }
+    val scope = rememberCoroutineScope()
+    val activity by context.sidekicker.sidebarLog.entries.collectAsStateWithLifecycle()
     val open: (String) -> Unit = { url ->
         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
     }
@@ -133,6 +142,25 @@ fun AboutScreen(vm: MainViewModel, padding: PaddingValues) {
                 SettingRow(Icons.Rounded.Shield, stringResource(R.string.about_privacy), stringResource(R.string.about_privacy_desc))
             }
         }
+
+        item {
+            SectionCard(title = stringResource(R.string.about_diagnostics)) {
+                SettingRow(
+                    Icons.Rounded.BugReport, stringResource(R.string.about_send_log), stringResource(R.string.about_send_log_desc),
+                    onClick = {
+                        scope.launch {
+                            runCatching {
+                                context.startActivity(Intent.createChooser(DiagnosticReport.shareIntent(context), null))
+                            }.onFailure {
+                                Toast.makeText(context, R.string.about_send_log_failed, Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    },
+                )
+            }
+        }
+
+        if (activity.isNotEmpty()) item { ActivityCard(context.sidekicker.sidebarLog.summary(activity)) }
 
         if (exits.isNotEmpty()) item { ExitsCard(exits) }
 
@@ -282,6 +310,22 @@ private fun DeveloperCard(open: (String) -> Unit) {
 }
 
 /** Por que o Android encerrou o app: ajuda a saber se foi falha, memória ou economia de bateria. */
+@Composable
+private fun ActivityCard(entries: List<SidebarLogEntry>) {
+    SectionCard(title = stringResource(R.string.about_activity)) {
+        Text(
+            stringResource(R.string.about_activity_desc),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+        )
+        entries.forEach { entry ->
+            val date = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM).format(Date(entry.timestamp))
+            SettingRow(Icons.Rounded.History, stringResource(entry.event.label), date)
+        }
+    }
+}
+
 @Composable
 private fun ExitsCard(exits: List<AppExit>) {
     SectionCard(title = stringResource(R.string.about_exits)) {
