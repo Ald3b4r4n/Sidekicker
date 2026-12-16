@@ -19,7 +19,7 @@ class BootReceiver : BroadcastReceiver() {
         app.appScope.launch {
             try {
                 val enabled = withTimeoutOrNull(5000) { app.settings.persisted.first().enabled }
-                if (enabled == true) SidebarService.start(app)
+                if (enabled == true) SidebarService.start(app, SidebarService.ACTION_BOOT)
             } finally {
                 pending.finish()
             }

@@ -15,6 +15,20 @@ data class ReleaseNote(
 
 val Changelog: List<ReleaseNote> = listOf(
     ReleaseNote(
+        version = "1.3.5",
+        date = "2026-12-15",
+        pt = listOf(
+            "A sidebar tenta voltar sozinha em cerca de 15 minutos se o sistema a encerrar",
+            "Atalho para o Início automático em aparelhos Xiaomi",
+            "Memória devolvida mais cedo e uso de memória no log",
+        ),
+        en = listOf(
+            "The sidebar tries to come back within about 15 minutes if the system closes it",
+            "Autostart shortcut on Xiaomi devices",
+            "Memory given back sooner, and memory usage in the log",
+        ),
+    ),
+    ReleaseNote(
         version = "1.3.4",
         date = "2026-12-14",
         pt = listOf(

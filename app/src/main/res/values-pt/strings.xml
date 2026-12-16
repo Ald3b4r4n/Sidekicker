@@ -168,6 +168,12 @@
     <string name="event_panel_stuck">O painel travou ao fechar e foi recuperado</string>
     <string name="event_hidden_fullscreen">Alça oculta: tela cheia</string>
     <string name="event_shown_fullscreen">Alça de volta: saiu da tela cheia</string>
+    <string name="perm_autostart">Início automático (Xiaomi)</string>
+    <string name="perm_autostart_desc">Ligue para o Sidekicker poder voltar depois que o sistema o fechar</string>
+    <string name="action_open">Abrir</string>
+    <string name="event_restarted_boot">Religada após reiniciar ou atualizar</string>
+    <string name="event_restarted_watchdog">Religada pelo Sidekicker após ser encerrada</string>
+    <string name="event_start_blocked">O Android impediu a sidebar de ligar</string>
     <string name="about_exits">Últimos encerramentos</string>
     <string name="about_exits_desc">Motivos informados pelo Android. Ficam só no seu celular.</string>
     <string name="exit_crash">Erro no app</string>

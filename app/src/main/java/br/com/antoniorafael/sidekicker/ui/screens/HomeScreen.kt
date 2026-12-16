@@ -2,6 +2,7 @@ package br.com.antoniorafael.sidekicker.ui.screens
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -31,6 +32,7 @@ import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material.icons.rounded.PanTool
+import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Swipe
 import androidx.compose.material.icons.rounded.TouchApp
@@ -151,6 +153,20 @@ fun HomeScreen(vm: MainViewModel, padding: PaddingValues, onNavigate: (Dest) -> 
                     required = false,
                     onClick = { requestBatteryExemption(context) },
                 )
+                if (isXiaomi) {
+                    // O HyperOS não informa aos apps se isto está ligado, então o atalho fica sempre visível.
+                    SettingRow(
+                        Icons.Rounded.RestartAlt,
+                        stringResource(R.string.perm_autostart),
+                        stringResource(R.string.perm_autostart_desc),
+                        onClick = { openAutostartSettings(context) },
+                    ) {
+                        Button(
+                            onClick = { openAutostartSettings(context) },
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                        ) { Text(stringResource(R.string.action_open)) }
+                    }
+                }
             }
         }
 
@@ -180,6 +196,21 @@ private fun requestBatteryExemption(context: Context) {
     val opened = runCatching { context.startActivity(direct) }.isSuccess
     if (!opened) {
         runCatching { context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+    }
+}
+
+private val isXiaomi = Build.MANUFACTURER.equals("Xiaomi", ignoreCase = true)
+
+/** Tela "Início automático" do HyperOS/MIUI; se ela não existir, abre os dados do app. */
+private fun openAutostartSettings(context: Context) {
+    val autostart = Intent().setComponent(
+        ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"),
+    )
+    if (runCatching { context.startActivity(autostart) }.isSuccess) return
+    runCatching {
+        context.startActivity(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")),
+        )
     }
 }
 

@@ -4,6 +4,24 @@ Todas as mudanças relevantes do Sidekicker. Formato baseado em [Keep a Changelo
 
 *All notable changes to Sidekicker. Based on Keep a Changelog; versions follow Semantic Versioning.*
 
+## [1.3.5] - 2026-12-15
+
+### 🇧🇷 Correções
+- **A sidebar tenta voltar sozinha depois de ser encerrada pelo sistema.** Alguns celulares matam o app e não o religam. Agora o Android verifica mais ou menos a cada 15 minutos, sem acordar o aparelho, e religa a sidebar se ela estiver ativada.
+- **Memória devolvida mais cedo.** Depois que o painel fecha, ele e os ícones são descartados de verdade.
+
+### 🇧🇷 Novidades
+- **Atalho para o Início automático** na tela inicial, em aparelhos Xiaomi, Redmi e POCO.
+- O arquivo de *Enviar log* mostra o uso de memória, inclusive a última medição antes de um encerramento, e deixa de fora as mensagens de rotina do sistema.
+
+### 🇺🇸 Fixes
+- **The sidebar tries to come back on its own after the system closes it.** Some phones kill the app and don't restart it. Android now checks roughly every 15 minutes, without waking the device, and restarts the sidebar if it is enabled.
+- **Memory is given back sooner.** After the panel closes, it and its icons are actually discarded.
+
+### 🇺🇸 What's new
+- **Autostart shortcut** on the home screen, on Xiaomi, Redmi and POCO devices.
+- The *Send log* file shows memory usage, including the last reading before a shutdown, and leaves out routine system messages.
+
 ## [1.3.4] - 2026-12-14
 
 ### 🇧🇷 Correções

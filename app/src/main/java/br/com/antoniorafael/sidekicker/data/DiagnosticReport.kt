@@ -48,10 +48,12 @@ object CrashLog {
 /** Relatório em texto para o usuário enviar. Só sai do aparelho se ele compartilhar. */
 object DiagnosticReport {
     private const val MAX_TRACE_CHARS = 30_000
-    private const val LOGCAT_LINES = "5000"
-    private const val MAX_LOGCAT_LINES = 1_500
+    private const val MAX_LOGCAT_LINES = 800
     /** Avisos repetidos do HyperOS que escondem as linhas úteis. */
-    private val NOISE = listOf("InsetsSource: Has no", "MiResource: invalid", "getMiuiFreeformStackInfo", "MIUIInput")
+    private val NOISE = listOf(
+        "InsetsSource: Has no", "AsyncDrawableCache", "Unknown chunk type", "SKIA", "PowerHal", "perfctl", "libc    :",
+        "avc:  denied", "LB      :", "RenderInspector", "TurboSchedMonitor",
+    )
 
     suspend fun shareIntent(context: Context): Intent = withContext(Dispatchers.IO) {
         val dir = File(context.cacheDir, "logs").apply { mkdirs() }
@@ -95,6 +97,7 @@ object DiagnosticReport {
             ocultar em tela cheia: ${s.hideInFullscreen} · ocultar na horizontal: ${s.hideInLandscape}
             permissão de sobreposição: ${Settings.canDrawOverlays(context)}
             bateria sem restrições: ${power.isIgnoringBatteryOptimizations(context.packageName)}
+            memória do app (MB): ${MemorySnapshot.describe(context)}
             memória livre: ${memory.availMem / MB} de ${memory.totalMem / MB} MB · pouca memória: ${memory.lowMemory}
         """.trimIndent()
     }
@@ -105,7 +108,8 @@ object DiagnosticReport {
             .getHistoricalProcessExitReasons(null, 0, 0)
             .joinToString("\n") { info ->
                 val line = "${stamp(info.timestamp)} motivo=${info.reason} status=${info.status} " +
-                    "importância=${info.importance} pss=${info.pss / 1024}MB rss=${info.rss / 1024}MB ${info.description.orEmpty()}"
+                    "importância=${info.importance} pss=${info.pss / 1024}MB rss=${info.rss / 1024}MB ${info.description.orEmpty()}" +
+                    info.processStateSummary?.let { "\n    última medição: ${it.toString(Charsets.UTF_8)}" }.orEmpty()
                 if (info.reason == ApplicationExitInfo.REASON_ANR) "$line\n${trace(info)}" else line
             }
     }
@@ -128,7 +132,11 @@ object DiagnosticReport {
 
     /** Sem permissão especial, o Android só entrega as linhas do próprio app. */
     private fun logcat(): String {
-        val process = ProcessBuilder("logcat", "-d", "-v", "threadtime", "-t", LOGCAT_LINES)
+        val process = ProcessBuilder(
+            "logcat", "-d", "-v", "threadtime",
+            // Tudo do Sidekicker; do sistema, só avisos e erros.
+            "SidebarService:V", "AppRepository:V", "AndroidRuntime:V", "*:W",
+        )
             .redirectErrorStream(true)
             .start()
         return try {

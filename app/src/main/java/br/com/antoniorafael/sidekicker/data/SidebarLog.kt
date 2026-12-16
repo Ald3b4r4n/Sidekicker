@@ -11,6 +11,9 @@ import kotlinx.coroutines.flow.StateFlow
 enum class SidebarEvent(@param:StringRes val label: Int) {
     STARTED(R.string.event_started),
     RESTARTED_BY_SYSTEM(R.string.event_restarted),
+    RESTARTED_AFTER_BOOT(R.string.event_restarted_boot),
+    RESTARTED_BY_WATCHDOG(R.string.event_restarted_watchdog),
+    START_BLOCKED(R.string.event_start_blocked),
     STOPPED_BY_USER(R.string.event_stopped_user),
     STOPPED_BY_SYSTEM(R.string.event_stopped_system),
     STOPPED_NO_PERMISSION(R.string.event_stopped_permission),
@@ -40,6 +43,8 @@ class SidebarLog(context: Context) {
 
     @Synchronized
     fun add(event: SidebarEvent) {
+        // A tentativa se repete a cada 15 minutos: registra só a primeira da sequência.
+        if (event == SidebarEvent.START_BLOCKED && _entries.value.firstOrNull()?.event == event) return
         val all = listOf(SidebarLogEntry(System.currentTimeMillis(), event)) + _entries.value
         // Tela cheia é frequente: tem limite próprio para não empurrar as paradas para fora da lista.
         val (fullscreen, others) = all.partition { it.event.isFullscreen }

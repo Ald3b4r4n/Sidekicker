@@ -30,10 +30,12 @@ import androidx.core.content.ContextCompat
 import br.com.antoniorafael.sidekicker.MainActivity
 import br.com.antoniorafael.sidekicker.R
 import br.com.antoniorafael.sidekicker.data.AppEntry
+import br.com.antoniorafael.sidekicker.data.MemorySnapshot
 import br.com.antoniorafael.sidekicker.data.Side
 import br.com.antoniorafael.sidekicker.data.SidebarEvent
 import br.com.antoniorafael.sidekicker.data.SidebarSettings
 import br.com.antoniorafael.sidekicker.sidekicker
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
@@ -65,8 +67,11 @@ class SidebarService : Service() {
         private const val RESTART_DELAY_MS = 2_000L
         /** Intervalo da conferência enquanto a alça está oculta pela tela cheia. */
         private const val FULLSCREEN_CHECK_MS = 2_000L
+        private const val MEMORY_RECORD_MS = 10 * 60_000L
         const val ACTION_OPEN = "br.com.antoniorafael.sidekicker.OPEN"
         const val ACTION_STOP = "br.com.antoniorafael.sidekicker.STOP"
+        const val ACTION_BOOT = "br.com.antoniorafael.sidekicker.BOOT"
+        const val ACTION_WATCHDOG = "br.com.antoniorafael.sidekicker.WATCHDOG"
 
         /** Motivo de uma parada pedida pelo próprio app; nulo = o sistema parou o serviço. */
         @Volatile
@@ -82,6 +87,7 @@ class SidebarService : Service() {
                 ContextCompat.startForegroundService(context, intent)
             } catch (e: Exception) {
                 Log.w(TAG, "Não foi possível iniciar o serviço", e)
+                context.sidekicker.sidebarLog.add(SidebarEvent.START_BLOCKED)
             }
         }
 
@@ -133,6 +139,13 @@ class SidebarService : Service() {
         goForeground()
         owner.create()
         _running.value = true
+        SidebarWatchdog.schedule(this)
+        scope.launch(Dispatchers.Default) {
+            while (true) {
+                MemorySnapshot.record(this@SidebarService)
+                delay(MEMORY_RECORD_MS)
+            }
+        }
 
         scope.launch {
             appResumed.collect {
@@ -163,7 +176,13 @@ class SidebarService : Service() {
         if (intent == null) {
             sidekicker.sidebarLog.add(SidebarEvent.RESTARTED_BY_SYSTEM)
         } else if (startId == 1) {
-            sidekicker.sidebarLog.add(SidebarEvent.STARTED)
+            sidekicker.sidebarLog.add(
+                when (intent.action) {
+                    ACTION_BOOT -> SidebarEvent.RESTARTED_AFTER_BOOT
+                    ACTION_WATCHDOG -> SidebarEvent.RESTARTED_BY_WATCHDOG
+                    else -> SidebarEvent.STARTED
+                },
+            )
         }
         when (intent?.action) {
             ACTION_STOP -> {
@@ -567,7 +586,11 @@ class SidebarService : Service() {
         iconReleaseJob?.cancel()
         iconReleaseJob = scope.launch {
             delay(ICON_RELEASE_DELAY_MS)
-            if (!panelAttached) sidekicker.apps.releaseIcons()
+            if (panelAttached) return@launch
+            panelRoot = null // recriado na próxima abertura
+            sidekicker.apps.releaseIcons()
+            // Parado em segundo plano o app quase não aloca, e a coleta que devolve os ícones demoraria.
+            Runtime.getRuntime().gc()
         }
     }
 

@@ -177,6 +177,12 @@
     <string name="event_panel_stuck">The panel got stuck closing and was recovered</string>
     <string name="event_hidden_fullscreen">Handle hidden: full screen</string>
     <string name="event_shown_fullscreen">Handle back: left full screen</string>
+    <string name="perm_autostart">Autostart (Xiaomi)</string>
+    <string name="perm_autostart_desc">Turn on so Sidekicker can come back after the system closes it</string>
+    <string name="action_open">Open</string>
+    <string name="event_restarted_boot">Restarted after reboot or update</string>
+    <string name="event_restarted_watchdog">Restarted by Sidekicker after being closed</string>
+    <string name="event_start_blocked">Android blocked the sidebar from starting</string>
     <string name="about_exits">Recent shutdowns</string>
     <string name="about_exits_desc">Reasons reported by Android. They stay on your phone.</string>
     <string name="exit_crash">App error</string>

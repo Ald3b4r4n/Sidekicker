@@ -64,7 +64,7 @@ A lista de apps é obtida via `LauncherApps` + `<queries>` (só apps com ícone 
 
 > O aviso "Sidekicker exibido sobre outros apps" é do próprio Android. Para escondê-lo, toque e segure a notificação e desative essa categoria.
 
-> Dica: em aparelhos Xiaomi, Samsung, Huawei e afins, coloque o Sidekicker como **bateria sem restrições** para o sistema não fechar o serviço.
+> Dica: em aparelhos Xiaomi, Samsung, Huawei e afins, coloque o Sidekicker como **bateria sem restrições** para o sistema não fechar o serviço. Na Xiaomi, ligue também o **Início automático** (atalho na tela inicial do app).
 
 ### 🛠️ Compilar (só terminal, sem Android Studio)
 
@@ -186,7 +186,7 @@ Apps are listed through `LauncherApps` + `<queries>` (launcher apps only), **wit
 
 > The "Sidekicker displayed over other apps" notice comes from Android itself. To hide it, long-press the notification and turn off that category.
 
-> Tip: on Xiaomi, Samsung, Huawei and similar devices, set Sidekicker's battery usage to **unrestricted** so the system doesn't kill the service.
+> Tip: on Xiaomi, Samsung, Huawei and similar devices, set Sidekicker's battery usage to **unrestricted** so the system doesn't kill the service. On Xiaomi, also turn on **Autostart** (shortcut on the app's home screen).
 
 ### 🛠️ Build (terminal only, no Android Studio)
 
